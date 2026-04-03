@@ -120,22 +120,26 @@ export default function IngredientInput({ ingredients, onChange }: IngredientInp
         </div>
       )}
 
-      {ingredients.length === 0 && (
-        <div className="quick-add">
-          <span className="quick-add__label">Sugestões rápidas:</span>
-          <div className="quick-add__chips">
-            {unusedSuggestions.map((s) => (
+      {/* Removemos a condição de length === 0 para que apareça sempre */}
+      <div className="quick-add">
+        <span className="quick-add__label">Sugestões rápidas:</span>
+        <div className="quick-add__chips">
+          {/* Usamos a lista completa (ou os primeiros 8) em vez de apenas os "unused" */}
+          {SUGGESTED_INGREDIENTS.slice(0, 8).map((s) => {
+            const isActive = ingredients.includes(s);
+            return (
               <button
                 key={s}
-                className="quick-add__chip"
-                onClick={() => addIngredient(s)}
+                className={`quick-add__chip ${isActive ? 'quick-add__chip--active' : ''}`}
+                onClick={() => !isActive && addIngredient(s)}
+                disabled={isActive}
               >
-                {s}
+                {isActive ? `✓ ${s}` : s}
               </button>
-            ))}
-          </div>
+            );
+          })}
         </div>
-      )}
+      </div>
 
       <style jsx>{`
         .ingredient-input-wrapper {
@@ -155,6 +159,13 @@ export default function IngredientInput({ ingredients, onChange }: IngredientInp
           min-height: 60px;
           transition: border-color 0.2s, box-shadow 0.2s;
           box-shadow: var(--shadow-sm);
+        }
+          .quick-add__chip--active {
+          background: var(--green-light) !important;
+          border-color: var(--green-mid) !important;
+          color: var(--green-mid) !important;
+          opacity: 0.7;
+          cursor: default;
         }
         .ingredient-box:focus-within {
           border-color: var(--green-mid);
