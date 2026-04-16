@@ -4,7 +4,7 @@ import { GoogleGenerativeAI } from "@google/generative-ai"
 import { Recipe } from './mockData'
 
 const genAI = new GoogleGenerativeAI(process.env.GOOGLE_GEMINI_API_KEY!)
-const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" })
+const model = genAI.getGenerativeModel({ model: "gemini-2.0-flash" })
 
 const SPOON_KEY = process.env.SPOONACULAR_API_KEY
 const BASE_URL = 'https://api.spoonacular.com/recipes'
