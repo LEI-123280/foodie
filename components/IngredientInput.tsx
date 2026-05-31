@@ -76,7 +76,7 @@ export default function IngredientInput({ ingredients, onChange }: IngredientInp
                 e.stopPropagation()
                 removeIngredient(ing)
               }}
-              aria-label={`Remover ${ing}`}
+              aria-label={`Remove ${ing}`}
             >
               ×
             </button>
@@ -91,16 +91,16 @@ export default function IngredientInput({ ingredients, onChange }: IngredientInp
           onKeyDown={handleKeyDown}
           placeholder={
             ingredients.length === 0
-              ? 'O que tens no frigorífico? Ex: cenoura, alho…'
-              : 'Adicionar mais…'
+              ? 'What\'s in your fridge? Ex: carrot, garlic…'
+              : 'Add more…'
           }
-          aria-label="Adicionar ingrediente"
+          aria-label="Add ingredient"
           autoComplete="off"
         />
 
         {ingredients.length > 0 && (
           <button className="ingredient-box__search-btn" type="button">
-            Encontrar Receitas →
+            Find Recipes →
           </button>
         )}
       </div>
@@ -120,11 +120,11 @@ export default function IngredientInput({ ingredients, onChange }: IngredientInp
         </div>
       )}
 
-      {/* Removemos a condição de length === 0 para que apareça sempre */}
+      {/* We removed the length === 0 condition so it always appears */}
       <div className="quick-add">
-        <span className="quick-add__label">Sugestões rápidas:</span>
+        <span className="quick-add__label">Quick suggestions:</span>
         <div className="quick-add__chips">
-          {/* Usamos a lista completa (ou os primeiros 8) em vez de apenas os "unused" */}
+          {/* We use the complete list (or the first 8) instead of just the "unused" ones */}
           {SUGGESTED_INGREDIENTS.slice(0, 8).map((s) => {
             const isActive = ingredients.includes(s);
             return (

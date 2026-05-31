@@ -14,8 +14,8 @@ interface FilterBarProps {
 }
 
 const TIME_OPTIONS    = [{ label: '≤ 15 min', value: 15 }, { label: '≤ 30 min', value: 30 }, { label: '≤ 60 min', value: 60 }]
-const MISSING_OPTIONS = [{ label: 'Só com o que tenho', value: 0 }, { label: 'Faltam até 1', value: 1 }, { label: 'Faltam até 3', value: 3 }]
-const DIFF_OPTIONS    = [{ label: '⭐ Fácil', value: 2 }, { label: '⭐⭐⭐ Médio', value: 3 }, { label: 'Qualquer', value: 5 }]
+const MISSING_OPTIONS = [{ label: 'Only what I have', value: 0 }, { label: 'Missing up to 1', value: 1 }, { label: 'Missing up to 3', value: 3 }]
+const DIFF_OPTIONS    = [{ label: '⭐ Easy', value: 2 }, { label: '⭐⭐⭐ Medium', value: 3 }, { label: 'Any', value: 5 }]
 
 function Chip({ label, active, onClick }: { label: string; active: boolean; onClick: () => void }) {
   return (
@@ -66,14 +66,14 @@ export default function FilterBar({ filters, onChange, totalResults }: FilterBar
     <div className="filter-bar">
       <div className="filter-bar__inner">
         <span className="filter-bar__count">
-          <strong>{totalResults}</strong> receitas
+          <strong>{totalResults}</strong> recipes
         </span>
         <div className="filter-bar__sep" />
 
         <div className="filter-group">
-          <Chip label="🍳 Todas" active={filters.mode === 'all'} onClick={() => onChange({ ...filters, mode: 'all' })} />
+          <Chip label="🍳 All" active={filters.mode === 'all'} onClick={() => onChange({ ...filters, mode: 'all' })} />
           <Chip
-            label="✨ Chef Criativo"
+            label="✨ Creative Chef"
             active={filters.mode === 'creative'}
             onClick={() => onChange({ ...filters, mode: filters.mode === 'creative' ? 'all' : 'creative' })}
           />
@@ -81,7 +81,7 @@ export default function FilterBar({ filters, onChange, totalResults }: FilterBar
         <div className="filter-bar__sep" />
 
         <div className="filter-group">
-          <span className="filter-group__label">Ingredientes em falta:</span>
+          <span className="filter-group__label">Missing ingredients:</span>
           {MISSING_OPTIONS.map((opt) => (
             <Chip
               key={opt.value}
@@ -94,7 +94,7 @@ export default function FilterBar({ filters, onChange, totalResults }: FilterBar
         <div className="filter-bar__sep" />
 
         <div className="filter-group">
-          <span className="filter-group__label">Tempo:</span>
+          <span className="filter-group__label">Time:</span>
           {TIME_OPTIONS.map((opt) => (
             <Chip
               key={opt.value}
@@ -107,7 +107,7 @@ export default function FilterBar({ filters, onChange, totalResults }: FilterBar
         <div className="filter-bar__sep" />
 
         <div className="filter-group">
-          <span className="filter-group__label">Dificuldade:</span>
+          <span className="filter-group__label">Difficulty:</span>
           {DIFF_OPTIONS.map((opt) => (
             <Chip
               key={opt.value}
@@ -123,7 +123,7 @@ export default function FilterBar({ filters, onChange, totalResults }: FilterBar
             className="filter-clear"
             onClick={() => onChange({ maxMissing: null, maxTime: null, maxDifficulty: null, mode: 'all' })}
           >
-            × Limpar filtros
+            × Clear filters
           </button>
         )}
       </div>

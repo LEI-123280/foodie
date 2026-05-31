@@ -16,8 +16,8 @@ const dmSans = DM_Sans({
 })
 
 export const metadata: Metadata = {
-  title: 'Chef do Frigorífico',
-  description: 'Transforma o que tens em casa numa refeição incrível. Sem desperdício, sem stress.',
+  title: 'Foodie - Recipe Finder',
+  description: 'Transform what you have at home into an incredible meal. No waste, no stress.',
 }
 
 export default function RootLayout({
@@ -26,7 +26,7 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="pt" className={`${fraunces.variable} ${dmSans.variable} h-full`}>
+    <html lang="en" className={`${fraunces.variable} ${dmSans.variable} h-full`}>
       <body className="min-h-full flex flex-col antialiased">{children}</body>
     </html>
   )

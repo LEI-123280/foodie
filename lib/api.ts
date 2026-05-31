@@ -9,9 +9,9 @@ const model = genAI.getGenerativeModel({ model: "gemini-2.0-flash" })
 const SPOON_KEY = process.env.SPOONACULAR_API_KEY
 const BASE_URL = 'https://api.spoonacular.com/recipes'
 
-// --- Função de Tradução com IA ---
+// --- AI Translation Function ---
 async function translateIngredients(ingredients: string[]): Promise<string> {
-  const prompt = `Translate the following Portuguese food ingredients to a comma-separated list of English keywords. Return ONLY the translated words: ${ingredients.join(', ')}`
+  const prompt = `Translate the following English food ingredients to a comma-separated list of English keywords. Return ONLY the translated words: ${ingredients.join(', ')}`
   
   const result = await model.generateContent(prompt)
   return result.response.text().trim()
@@ -21,10 +21,10 @@ export async function fetchRecipesByIngredients(ingredients: string[]): Promise<
   if (ingredients.length === 0) return []
 
   try {
-    // 1. Traduzir PT -> EN (ex: "cenoura, alho" -> "carrot, garlic")
+    // 1. Translate EN -> EN (e.g.: "carrot, garlic" -> "carrot, garlic")
     const ingredientsEN = await translateIngredients(ingredients)
     
-    // 2. Pesquisar na Spoonacular usando os termos em Inglês
+    // 2. Search on Spoonacular using English terms
     const findRes = await fetch(
       `${BASE_URL}/findByIngredients?ingredients=${ingredientsEN}&number=12&ranking=1&apiKey=${SPOON_KEY}`
     )
@@ -32,14 +32,14 @@ export async function fetchRecipesByIngredients(ingredients: string[]): Promise<
 
     if (!basicRecipes || basicRecipes.length === 0) return []
 
-    // 3. Obter detalhes e pedir explicitamente o resultado em Português (&language=pt)
+    // 3. Get details and explicitly request result in English (&language=en)
     const ids = basicRecipes.map((r: any) => r.id).join(',')
     const infoRes = await fetch(
-      `${BASE_URL}/informationBulk?ids=${ids}&language=pt&apiKey=${SPOON_KEY}`
+      `${BASE_URL}/informationBulk?ids=${ids}&language=en&apiKey=${SPOON_KEY}`
     )
     const detailedInfo = await infoRes.json()
 
-    // 4. Mapear para o teu formato 'Recipe' (mockData.ts)
+    // 4. Map to your 'Recipe' format (mockData.ts)
     return basicRecipes.map((base: any) => {
       const details = detailedInfo.find((d: any) => d.id === base.id)
       
@@ -52,7 +52,7 @@ export async function fetchRecipesByIngredients(ingredients: string[]): Promise<
 
       return {
         id: base.id,
-        title: details?.title || base.title, // Título em Português
+        title: details?.title || base.title, // Title in English
         image: base.image,
         readyInMinutes: time,
         difficulty: diff,
@@ -63,7 +63,7 @@ export async function fetchRecipesByIngredients(ingredients: string[]): Promise<
       }
     })
   } catch (error) {
-    console.error("Erro no processamento:", error)
+    console.error("Error in processing:", error)
     return []
   }
 }

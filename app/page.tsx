@@ -25,8 +25,8 @@ const EMOJI_POOL = [
 
 export default function Home() {
   const [ingredients, setIngredients] = useState<string[]>([])
-  const [apiRecipes, setApiRecipes] = useState<Recipe[]>([]) // Estado para receitas da API
-  const [isLoading, setIsLoading] = useState(false) // Feedback de carregamento
+  const [apiRecipes, setApiRecipes] = useState<Recipe[]>([]) // State for recipes from API
+  const [isLoading, setIsLoading] = useState(false) // Loading feedback
   const [filters, setFilters] = useState<Filters>(DEFAULT_FILTERS)
   const emojiContainerRef = useRef<HTMLDivElement>(null)
 
@@ -89,7 +89,7 @@ export default function Home() {
           const data = await fetchRecipesByIngredients(ingredients)
           setApiRecipes(data)
         } catch (error) {
-          console.error("Erro ao procurar receitas:", error)
+          console.error("Error searching for recipes:", error)
         } finally {
           setIsLoading(false)
         }
@@ -105,7 +105,7 @@ export default function Home() {
 
   /* ── Recipe filtering ── */
   const filteredRecipes = useMemo(() => {
-    // Agora filtramos sobre os resultados que vieram da API
+    // Now we filter on the results that came from the API
     let results = [...apiRecipes]
 
     if (filters.maxMissing !== null)
@@ -145,8 +145,8 @@ export default function Home() {
             ))}
           </div>
           <nav className="header__nav">
-            <a className="header__nav-link" href="#">Como funciona</a>
-            <a className="header__nav-link" href="#">Chef Criativo ✨</a>
+            <a className="header__nav-link" href="#">How it works</a>
+            <a className="header__nav-link" href="#">Creative Chef ✨</a>
           </nav>
         </div>
       </header>
@@ -156,17 +156,17 @@ export default function Home() {
           <div className="hero__inner">
             <div className="hero__eyebrow animate-fade-up">
               <span className="hero__eyebrow-dot" />
-              Sem desperdício alimentar
+              Zero food waste
             </div>
 
             <h1 className="hero__title animate-fade-up animate-fade-up-delay-1">
-              O que tens<br />
-              <em>no frigorífico?</em>
+              What do you have<br />
+              <em>in your fridge?</em>
             </h1>
 
             <p className="hero__subtitle animate-fade-up animate-fade-up-delay-2">
-              Adiciona os ingredientes que tens em casa.<br />
-              Nós encontramos o que podes cozinhar a seguir.
+              Add the ingredients you have at home.<br />
+              We'll show you what you can cook next.
             </p>
 
             <div className="hero__input animate-fade-up animate-fade-up-delay-3">
@@ -184,7 +184,7 @@ export default function Home() {
                 totalResults={filteredRecipes.length}
               />
               
-              {/* Overlay de carregamento simples */}
+              {/* Simple loading overlay */}
               <div style={{ opacity: isLoading ? 0.5 : 1, transition: 'opacity 0.2s' }}>
                 <div className="recipe-grid">
                   {filteredRecipes.length === 0 && !isLoading ? (
@@ -207,12 +207,12 @@ export default function Home() {
         {ingredients.length === 0 && (
           <section className="how-it-works">
             <div className="how-it-works__inner">
-              <h2 className="how-it-works__title">Como funciona</h2>
+              <h2 className="how-it-works__title">How it works</h2>
               <div className="steps">
                 {[
-                  { icon: '🥦', step: '1', title: 'Adiciona ingredientes', desc: 'Escreve o que tens em casa — cenoura, alho, ovos…' },
-                  { icon: '🔍', step: '2', title: 'Encontramos receitas', desc: 'Mostramos o que podes fazer agora e o que falta apenas 1–2 ingredientes.' },
-                  { icon: '👨‍🍳', step: '3', title: 'Cozinha e aproveita', desc: 'Passo a passo claro, tempo de preparação e dificuldade real.' },
+                  { icon: '🥦', step: '1', title: 'Add ingredients', desc: 'Type what you have at home — carrot, garlic, eggs…' },
+                  { icon: '🔍', step: '2', title: 'We find recipes', desc: 'We show you what you can make now and what\'s missing just 1–2 ingredients.' },
+                  { icon: '👨‍🍳', step: '3', title: 'Cook and enjoy', desc: 'Clear step-by-step instructions, prep time, and actual difficulty.' },
                 ].map((s) => (
                   <div key={s.step} className="step">
                     <div className="step__icon">{s.icon}</div>
@@ -228,7 +228,7 @@ export default function Home() {
       </main>
 
       <style jsx>{`
-        /* Mantém todo o teu CSS anterior aqui tal como estava */
+        /* Keep all your previous CSS here as it was */
         .page { min-height: 100vh; display: flex; flex-direction: column; position: relative; }
         .bg-emojis { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
         .header__logo { display: flex; align-items: baseline; padding-top: 14px; overflow: visible; }

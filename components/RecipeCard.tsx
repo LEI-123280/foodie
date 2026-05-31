@@ -9,7 +9,7 @@ interface RecipeCardProps {
 }
 
 function StarRating({ value }: { value: number }) {
-  const labels = ['', 'Muito Fácil', 'Fácil', 'Médio', 'Difícil', 'Chef Pro']
+  const labels = ['', 'Very Easy', 'Easy', 'Medium', 'Hard', 'Chef Pro']
   return (
     <div className="star-rating" title={labels[value]}>
       {[1, 2, 3, 4, 5].map((i) => (
@@ -45,10 +45,10 @@ export default function RecipeCard({ recipe, style }: RecipeCardProps) {
           style={{ objectFit: 'cover' }}
         />
         {recipe.isCreative && (
-          <span className="badge badge--creative">✨ Chef Criativo</span>
+          <span className="badge badge--creative">✨ Creative Chef</span>
         )}
         <span className={`badge badge--missing${hasAll ? ' badge--complete' : ''}`}>
-          {hasAll ? '✓ Tens tudo!' : `Faltam ${missingCount}`}
+          {hasAll ? '✓ You have everything!' : `Missing ${missingCount}`}
         </span>
       </div>
 
@@ -75,7 +75,7 @@ export default function RecipeCard({ recipe, style }: RecipeCardProps) {
               <circle cx="9" cy="7" r="4"/>
               <path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
             </svg>
-            <span>{recipe.servings} pessoas</span>
+            <span>{recipe.servings} people</span>
           </div>
         </div>
 
@@ -85,7 +85,7 @@ export default function RecipeCard({ recipe, style }: RecipeCardProps) {
           <StarRating value={recipe.difficulty} />
           {missingCount > 0 && (
             <div className="missing-list">
-              <span className="missing-list__label">Falta: </span>
+              <span className="missing-list__label">Missing: </span>
               {recipe.missedIngredients.map((ing, i) => (
                 <span key={ing}>
                   <span className="missing-list__item">{ing}</span>
@@ -98,7 +98,7 @@ export default function RecipeCard({ recipe, style }: RecipeCardProps) {
       </div>
 
       <div className="recipe-card__cta">
-        <button className="recipe-card__btn">Ver Receita</button>
+        <button className="recipe-card__btn">View Recipe</button>
       </div>
 
       <style jsx>{`
