@@ -1,10 +1,9 @@
 'use client'
 
 import Image from 'next/image'
-import { Recipe } from '../lib/mockData'
 
 interface RecipeCardProps {
-  recipe: Recipe
+  recipe: any // Tipo da receita com usedIngredients e missedIngredients adicionados
   style?: React.CSSProperties
 }
 
@@ -30,7 +29,7 @@ function StarRating({ value }: { value: number }) {
 }
 
 export default function RecipeCard({ recipe, style }: RecipeCardProps) {
-  const missingCount = recipe.missedIngredients.length
+  const missingCount = recipe.missedIngredients?.length || 0
   const hasAll = missingCount === 0
 
   return (
@@ -44,11 +43,8 @@ export default function RecipeCard({ recipe, style }: RecipeCardProps) {
           className="recipe-card__image"
           style={{ objectFit: 'cover' }}
         />
-        {recipe.isCreative && (
-          <span className="badge badge--creative">✨ Creative Chef</span>
-        )}
         <span className={`badge badge--missing${hasAll ? ' badge--complete' : ''}`}>
-          {hasAll ? '✓ You have everything!' : `Missing ${missingCount}`}
+          {hasAll ? '✓ Have it all!' : `Missing ${missingCount}`}
         </span>
       </div>
 
@@ -56,7 +52,7 @@ export default function RecipeCard({ recipe, style }: RecipeCardProps) {
         <h3 className="recipe-card__title">{recipe.title}</h3>
 
         <div className="recipe-card__tags">
-          {recipe.tags.slice(0, 2).map((tag) => (
+          {recipe.tags?.slice(0, 2).map((tag: string) => (
             <span key={tag} className="recipe-tag">{tag}</span>
           ))}
         </div>
@@ -75,7 +71,7 @@ export default function RecipeCard({ recipe, style }: RecipeCardProps) {
               <circle cx="9" cy="7" r="4"/>
               <path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
             </svg>
-            <span>{recipe.servings} people</span>
+            <span>{recipe.servings} servings</span>
           </div>
         </div>
 
@@ -83,15 +79,33 @@ export default function RecipeCard({ recipe, style }: RecipeCardProps) {
 
         <div className="recipe-card__footer">
           <StarRating value={recipe.difficulty} />
-          {missingCount > 0 && (
-            <div className="missing-list">
-              <span className="missing-list__label">Missing: </span>
-              {recipe.missedIngredients.map((ing, i) => (
-                <span key={ing}>
-                  <span className="missing-list__item">{ing}</span>
-                  {i < recipe.missedIngredients.length - 1 && ', '}
-                </span>
-              ))}
+          
+          {/* Show ingredients the user HAS */}
+          {recipe.usedIngredients && recipe.usedIngredients.length > 0 && (
+            <div className="ingredients-used">
+              <span className="ingredients-label">You have:</span>
+              <div className="ingredient-list">
+                {/* Substitui o bloco do usedIngredients atual por este: */}
+                {recipe.usedIngredients.map((ing: string, index: number) => (
+                  <span key={`${ing}-${index}`} className="ingredient-chip ingredient-chip--have">
+                    ✓ {ing}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Show ingredients that are MISSING */}
+          {recipe.missedIngredients && recipe.missedIngredients.length > 0 && (
+            <div className="ingredients-missing">
+              <span className="ingredients-label">Missing:</span>
+              <div className="ingredient-list">
+                {recipe.missedIngredients.map((ing: string, index: number) => (
+                    <span key={`${ing}-${index}`} className="ingredient-chip ingredient-chip--missing">
+                      + {ing}
+                    </span>
+                  ))}
+              </div>
             </div>
           )}
         </div>
@@ -141,21 +155,12 @@ export default function RecipeCard({ recipe, style }: RecipeCardProps) {
           font-weight: 600;
           font-family: var(--font-body, sans-serif);
           backdrop-filter: blur(8px);
-        }
-        .badge--missing {
           bottom: 10px;
           right: 10px;
           background: rgba(197,87,42,0.9);
           color: white;
         }
         .badge--complete { background: rgba(42,74,30,0.9); }
-        .badge--creative {
-          top: 10px;
-          left: 10px;
-          background: rgba(255,255,255,0.92);
-          color: var(--terra);
-          border: 1px solid rgba(197,87,42,0.2);
-        }
         .recipe-card__body {
           padding: 16px;
           display: flex;
@@ -190,14 +195,46 @@ export default function RecipeCard({ recipe, style }: RecipeCardProps) {
           color: var(--brown);
         }
         .recipe-card__divider { height: 1px; background: var(--border); }
-        .recipe-card__footer { display: flex; flex-direction: column; gap: 7px; }
-        .missing-list { font-size: 0.75rem; color: var(--brown); }
-        .missing-list__label { font-weight: 600; color: var(--terra); }
-        .missing-list__item {
-          text-decoration: underline;
-          text-decoration-style: dotted;
+        .recipe-card__footer { display: flex; flex-direction: column; gap: 8px; }
+        
+        .ingredients-used,
+        .ingredients-missing {
+          display: flex;
+          flex-direction: column;
+          gap: 5px;
+        }
+        
+        .ingredients-label {
+          font-size: 0.7rem;
+          font-weight: 600;
+          text-transform: uppercase;
+          color: var(--brown);
+          letter-spacing: 0.02em;
+        }
+        
+        .ingredient-list {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 4px;
+        }
+        
+        .ingredient-chip {
+          padding: 3px 7px;
+          border-radius: 4px;
+          font-size: 0.65rem;
+          font-weight: 500;
+        }
+        
+        .ingredient-chip--have {
+          background: var(--green-light);
+          color: var(--green);
+        }
+        
+        .ingredient-chip--missing {
+          background: var(--terra-light);
           color: var(--terra);
         }
+        
         .recipe-card__cta {
           position: absolute;
           inset: 0;
