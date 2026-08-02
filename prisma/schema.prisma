@@ -1,0 +1,43 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Recipe {
+  id              String             @id @default(cuid())
+  title           String
+  image           String
+  category        String?
+  readyInMinutes  Int
+  servings        Int                @default(2)
+  difficulty      Int                @default(2)
+  isCreative      Boolean            @default(false)
+  strArea         String?
+  strInstructions String?            @db.Text
+  strSource       String?
+  createdAt       DateTime           @default(now())
+
+  ingredients     RecipeIngredient[]
+}
+
+model Ingredient {
+  id      String             @id @default(cuid())
+  name    String             @unique
+
+  recipes RecipeIngredient[]
+}
+
+model RecipeIngredient {
+  id           String     @id @default(cuid())
+  recipeId     String
+  ingredientId String
+
+  recipe       Recipe     @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  ingredient   Ingredient @relation(fields: [ingredientId], references: [id], onDelete: Cascade)
+
+  @@unique([recipeId, ingredientId])
+}

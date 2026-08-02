@@ -4,7 +4,9 @@ import EmptyState from '@/components/EmptyState'
 import FilterBar, { Filters } from '@/components/FilterBar'
 import IngredientInput from '@/components/IngredientInput'
 import RecipeCard from '@/components/RecipeCard'
+import RecipeModal from '@/components/RecipeModal'
 import { buscarReceitasPorIngredientes } from '@/lib/api'
+import { Recipe } from '@/lib/mockData'
 import { useEffect, useMemo, useRef, useState } from 'react'
 
 const DEFAULT_FILTERS: Filters = {
@@ -12,6 +14,7 @@ const DEFAULT_FILTERS: Filters = {
   maxTime: null,
   maxDifficulty: null,
   mode: 'all',
+  area: null,
 }
 
 const EMOJI_POOL = ['🥕','🧄','🌿','🍋','🧅','🥦','🍅','🫑','🥚','🧀','🍄','🥔','🫒','🌽','🥝','🫐','🍓','🌶️']
@@ -19,11 +22,12 @@ const EMOJI_POOL = ['🥕','🧄','🌿','🍋','🧅','🥦','🍅','🫑','�
 export default function Home() {
   const [ingredients, setIngredients] = useState<string[]>([])
   const [filters, setFilters] = useState<Filters>(DEFAULT_FILTERS)
-  const emojiContainerRef = useRef<HTMLDivElement>(null)
-
-  // Novos estados para a API
-  const [apiRecipes, setApiRecipes] = useState<any[]>([])
+  const [selectedRecipe, setSelectedRecipe] = useState<Recipe | null>(null)
+  
+  const [recipes, setRecipes] = useState<Recipe[]>([])
   const [isLoading, setIsLoading] = useState(false)
+
+  const emojiContainerRef = useRef<HTMLDivElement>(null)
 
   /* ── Emoji spawner ── */
   useEffect(() => {
@@ -75,51 +79,67 @@ export default function Home() {
     return () => clearTimeout(tid)
   }, [])
 
-  /* ── Fetch Receitas da API ── */
+  /* ── Recipe Fetching ── */
   useEffect(() => {
     async function loadRecipes() {
       if (ingredients.length === 0) {
-        setApiRecipes([])
+        setRecipes([])
         return
       }
 
       setIsLoading(true)
-      const resultados = await buscarReceitasPorIngredientes(ingredients)
-      setApiRecipes(resultados)
-      setIsLoading(false)
+      try {
+        const data = await buscarReceitasPorIngredientes(ingredients)
+        setRecipes(data as Recipe[])
+      } catch (error) {
+        console.error("Failed to fetch recipes:", error)
+      } finally {
+        setIsLoading(false)
+      }
     }
 
-    loadRecipes()
+    const timeoutId = setTimeout(() => {
+      loadRecipes()
+    }, 400)
+
+    return () => clearTimeout(timeoutId)
   }, [ingredients])
 
   /* ── Recipe filtering ── */
   const filteredRecipes = useMemo(() => {
-    let results = [...apiRecipes]
+    let results = recipes
 
-    // Filtrar por ingredientes em falta
-    if (filters.maxMissing !== null) {
-      results = results.filter(r => (r.missedIngredients?.length || 0) <= filters.maxMissing!)
-    }
+    if (filters.maxMissing !== null)
+      results = results.filter((r) => r.missedIngredients.length <= filters.maxMissing!)
+    if (filters.maxTime !== null)
+      results = results.filter((r) => r.readyInMinutes <= filters.maxTime!)
+    if (filters.maxDifficulty !== null)
+      results = results.filter((r) => r.difficulty <= filters.maxDifficulty!)
+    if (filters.mode === 'creative')
+      results = results.filter((r) => r.isCreative)
+    if (filters.area !== null)
+      results = results.filter((r) => r.strArea === filters.area)
 
-    // Filtrar por tempo
-    if (filters.maxTime !== null) {
-      results = results.filter(r => r.readyInMinutes <= filters.maxTime!)
-    }
-
-    // Filtrar por dificuldade
-    if (filters.maxDifficulty !== null) {
-      results = results.filter(r => r.difficulty <= filters.maxDifficulty!)
-    }
-
-    return results
-  }, [apiRecipes, filters])
+    return [...results].sort((a, b) => {
+      if (a.missedIngredients.length !== b.missedIngredients.length)
+        return a.missedIngredients.length - b.missedIngredients.length
+      return a.readyInMinutes - b.readyInMinutes
+    })
+  }, [recipes, filters])
 
   const showResults =
-    ingredients.length > 0 || filters.maxMissing !== null || filters.maxTime !== null
+    ingredients.length > 0 || filters.maxMissing !== null || filters.maxTime !== null || filters.area !== null
 
   return (
     <div className="page">
       <div ref={emojiContainerRef} className="bg-emojis" aria-hidden="true" />
+
+      {selectedRecipe && (
+        <RecipeModal
+          recipe={selectedRecipe}
+          onClose={() => setSelectedRecipe(null)}
+        />
+      )}
 
       <header className="header">
         <div className="header__inner">
@@ -136,7 +156,7 @@ export default function Home() {
           </div>
           <nav className="header__nav">
             <a className="header__nav-link" href="#">How it works</a>
-            <a className="header__nav-link" href="#">About ✨</a>
+            <a className="header__nav-link" href="#">Creative Chef ✨</a>
           </nav>
         </div>
       </header>
@@ -146,12 +166,12 @@ export default function Home() {
           <div className="hero__inner">
             <div className="hero__eyebrow animate-fade-up">
               <span className="hero__eyebrow-dot" />
-              No food waste
+              Zero food waste
             </div>
 
             <h1 className="hero__title animate-fade-up animate-fade-up-delay-1">
-              What do you have<br />
-              <em>in your fridge?</em>
+              What's in<br />
+              <em>your fridge?</em>
             </h1>
 
             <p className="hero__subtitle animate-fade-up animate-fade-up-delay-2">
@@ -176,7 +196,8 @@ export default function Home() {
               <div className="recipe-grid">
                 {isLoading ? (
                   <div className="loading-state">
-                    Buscando receitas na frigideira... 🍳
+                    <span className="loading-spinner">🍳</span> 
+                    Finding recipes...
                   </div>
                 ) : filteredRecipes.length === 0 ? (
                   <EmptyState hasIngredients={ingredients.length > 0} />
@@ -186,6 +207,7 @@ export default function Home() {
                       key={recipe.id}
                       recipe={recipe}
                       style={{ animationDelay: `${i * 0.06}s` }}
+                      onClick={() => setSelectedRecipe(recipe)}
                     />
                   ))
                 )}
@@ -200,9 +222,9 @@ export default function Home() {
               <h2 className="how-it-works__title">How it works</h2>
               <div className="steps">
                 {[
-                  { icon: '🥦', step: '1', title: 'Add ingredients', desc: 'Type what you have at home — carrot, garlic, eggs…' },
-                  { icon: '🔍', step: '2', title: 'We find recipes', desc: "We show you what you can make now and what's missing just 1–2 ingredients." },
-                  { icon: '👨‍🍳', step: '3', title: 'Cook and enjoy', desc: 'Clear step-by-step, prep time, and real difficulty level.' },
+                  { icon: '🥦', step: '1', title: 'Add ingredients', desc: 'Type what you have at home — carrots, garlic, eggs...' },
+                  { icon: '🔍', step: '2', title: 'We find recipes', desc: 'We show you what you can make now and what\'s missing only 1-2 ingredients.' },
+                  { icon: '👨‍🍳', step: '3', title: 'Cook and enjoy', desc: 'Clear step-by-step, prep time, and real difficulty.' },
                 ].map((s) => (
                   <div key={s.step} className="step">
                     <div className="step__icon">{s.icon}</div>
@@ -219,7 +241,6 @@ export default function Home() {
 
       <style jsx>{`
         .page { min-height: 100vh; display: flex; flex-direction: column; position: relative; }
-
         .bg-emojis {
           position: fixed;
           inset: 0;
@@ -227,14 +248,12 @@ export default function Home() {
           pointer-events: none;
           overflow: hidden;
         }
-
         .header__logo {
           display: flex;
           align-items: baseline;
           padding-top: 14px;
           overflow: visible;
         }
-
         .logo-letter {
           display: inline-block;
           font-family: var(--font-display, serif);
@@ -249,18 +268,13 @@ export default function Home() {
           overflow: visible;
           animation: letterWave 5s ease-in-out infinite;
         }
-
-        .logo-letter:first-child {
-          margin-left: 0;
-        }
-
+        .logo-letter:first-child { margin-left: 0; }
         @keyframes letterWave {
           0%   { transform: translateY(0);     }
           6%   { transform: translateY(-11px); }
           12%  { transform: translateY(0);     }
           100% { transform: translateY(0);     }
         }
-
         .header {
           position: sticky;
           top: 0;
@@ -269,7 +283,6 @@ export default function Home() {
           backdrop-filter: blur(12px);
           border-bottom: 1px solid var(--border);
         }
-
         .header__inner {
           max-width: 1100px;
           margin: 0 auto;
@@ -278,9 +291,7 @@ export default function Home() {
           align-items: center;
           justify-content: space-between;
         }
-
         .header__nav { display: flex; gap: 24px; }
-
         .header__nav-link {
           font-size: 0.875rem;
           color: var(--brown);
@@ -288,18 +299,14 @@ export default function Home() {
           font-weight: 500;
           transition: color 0.15s;
         }
-
         .header__nav-link:hover { color: var(--green); }
-
         .hero {
           position: relative;
           padding: 80px 24px 64px;
           text-align: center;
           z-index: 1;
         }
-
         .hero__inner { max-width: 680px; margin: 0 auto; }
-
         .hero__eyebrow {
           display: inline-flex;
           align-items: center;
@@ -314,15 +321,12 @@ export default function Home() {
           letter-spacing: 0.02em;
           text-transform: uppercase;
         }
-
         .hero__eyebrow-dot {
-          width: 6px;
-          height: 6px;
+          width: 6px; height: 6px;
           background: var(--green-mid);
           border-radius: 50%;
           animation: pulse 2s infinite;
         }
-
         .hero__title {
           font-family: var(--font-display, serif);
           font-size: clamp(2.5rem, 6vw, 4rem);
@@ -332,28 +336,39 @@ export default function Home() {
           letter-spacing: -0.02em;
           margin-bottom: 16px;
         }
-
         .hero__title em { font-style: italic; color: var(--terra); font-weight: 300; }
-
         .hero__subtitle { font-size: 1rem; color: var(--brown); line-height: 1.7; margin-bottom: 40px; }
-
         .hero__input { text-align: left; }
-
         .results { flex: 1; padding: 8px 24px 64px; position: relative; z-index: 1; }
-
         .results__inner { max-width: 1100px; margin: 0 auto; }
-
         .recipe-grid {
           display: grid;
           grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
           gap: 20px;
           margin-top: 4px;
         }
-
+        .loading-state {
+          grid-column: 1 / -1;
+          text-align: center;
+          padding: 60px 20px;
+          font-size: 1.1rem;
+          color: var(--brown);
+          font-family: var(--font-body, sans-serif);
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: 12px;
+        }
+        .loading-spinner {
+          font-size: 2.5rem;
+          animation: bounce 1.5s infinite var(--ease-spring);
+        }
+        @keyframes bounce {
+          0%, 100% { transform: translateY(0); }
+          50% { transform: translateY(-10px); }
+        }
         .how-it-works { padding: 64px 24px; border-top: 1px solid var(--border); position: relative; z-index: 1; }
-
         .how-it-works__inner { max-width: 900px; margin: 0 auto; text-align: center; }
-
         .how-it-works__title {
           font-family: var(--font-display, serif);
           font-size: 1.75rem;
@@ -361,9 +376,7 @@ export default function Home() {
           color: var(--green);
           margin-bottom: 40px;
         }
-
         .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 32px; }
-
         .step {
           display: flex;
           flex-direction: column;
@@ -377,46 +390,25 @@ export default function Home() {
           transition: all 0.4s var(--ease-spring);
           cursor: pointer;
         }
-
         .step:hover {
           transform: translateY(-8px) scale(1.03);
           border-color: var(--green-mid);
           box-shadow: var(--shadow-lg);
         }
-
         .step:hover .step__icon {
           transform: scale(1.2);
           transition: transform 0.3s var(--ease-spring);
         }
-
         .step__icon { font-size: 2rem; }
-
         .step__num {
-          width: 26px;
-          height: 26px;
-          background: var(--green);
-          color: white;
+          width: 26px; height: 26px;
+          background: var(--green); color: white;
           border-radius: 50%;
-          font-size: 0.75rem;
-          font-weight: 700;
-          display: flex;
-          align-items: center;
-          justify-content: center;
+          font-size: 0.75rem; font-weight: 700;
+          display: flex; align-items: center; justify-content: center;
         }
-
         .step__title { font-family: var(--font-display, serif); font-size: 1rem; font-weight: 600; color: var(--green); }
-
         .step__desc { font-size: 0.85rem; color: var(--brown); text-align: center; line-height: 1.6; }
-
-        .loading-state {
-          grid-column: 1 / -1;
-          text-align: center;
-          padding: 40px;
-          color: var(--brown);
-          font-weight: 500;
-          font-family: var(--font-body, sans-serif);
-        }
-
         @media (max-width: 600px) {
           .header__nav { display: none; }
           .hero { padding: 48px 16px 48px; }

@@ -1,10 +1,13 @@
 'use client'
 
+import { AREA_FLAG_MAP } from '@/lib/mockData'
+
 export interface Filters {
   maxMissing: number | null
   maxTime: number | null
   maxDifficulty: number | null
   mode: 'all' | 'creative'
+  area: string | null
 }
 
 interface FilterBarProps {
@@ -60,7 +63,10 @@ export default function FilterBar({ filters, onChange, totalResults }: FilterBar
     filters.maxMissing !== null ||
     filters.maxTime !== null ||
     filters.maxDifficulty !== null ||
-    filters.mode === 'creative'
+    filters.mode === 'creative' ||
+    filters.area !== null
+
+  const availableAreas = Object.keys(AREA_FLAG_MAP)
 
   return (
     <div className="filter-bar">
@@ -77,6 +83,22 @@ export default function FilterBar({ filters, onChange, totalResults }: FilterBar
             active={filters.mode === 'creative'}
             onClick={() => onChange({ ...filters, mode: filters.mode === 'creative' ? 'all' : 'creative' })}
           />
+        </div>
+        <div className="filter-bar__sep" />
+
+        <div className="filter-group">
+          <select 
+            value={filters.area || ''}
+            onChange={(e) => onChange({ ...filters, area: e.target.value === '' ? null : e.target.value })}
+            className="filter-select"
+          >
+            <option value="">🌍 All Regions</option>
+            {availableAreas.map(area => (
+              <option key={area} value={area}>
+                {AREA_FLAG_MAP[area]} {area}
+              </option>
+            ))}
+          </select>
         </div>
         <div className="filter-bar__sep" />
 
@@ -121,7 +143,7 @@ export default function FilterBar({ filters, onChange, totalResults }: FilterBar
         {hasActive && (
           <button
             className="filter-clear"
-            onClick={() => onChange({ maxMissing: null, maxTime: null, maxDifficulty: null, mode: 'all' })}
+            onClick={() => onChange({ maxMissing: null, maxTime: null, maxDifficulty: null, mode: 'all', area: null })}
           >
             × Clear filters
           </button>
@@ -143,6 +165,22 @@ export default function FilterBar({ filters, onChange, totalResults }: FilterBar
         .filter-bar__sep { width: 1px; height: 20px; background: var(--border); flex-shrink: 0; }
         .filter-group { display: flex; align-items: center; gap: 6px; }
         .filter-group__label { font-size: 0.75rem; color: var(--brown-light); font-weight: 500; white-space: nowrap; }
+        .filter-select {
+          padding: 6px 12px;
+          border-radius: 99px;
+          border: 1.5px solid var(--border);
+          background: var(--white);
+          color: var(--brown);
+          font-family: var(--font-body, sans-serif);
+          font-size: 0.8125rem;
+          font-weight: 500;
+          cursor: pointer;
+          outline: none;
+          transition: border-color 0.15s;
+        }
+        .filter-select:hover {
+          border-color: var(--green-mid);
+        }
         .filter-clear {
           padding: 5px 12px;
           border: 1.5px dashed var(--terra);

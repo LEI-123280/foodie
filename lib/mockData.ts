@@ -1,67 +1,59 @@
-/**
- * Local recipe database
- * 
- * Structure:
- * - Recipe: Defines a recipe with required and optional ingredients
- * - RECIPES: Empty array ready for your recipes
- * - SUGGESTED_INGREDIENTS: List of ingredients for autocomplete
- */
-
 export interface Recipe {
-  id: number
+  id: string
   title: string
   image: string
   readyInMinutes: number
   difficulty: 1 | 2 | 3 | 4 | 5
-  requiredIngredients: string[] // Required ingredients
-  optionalIngredients: string[] // Optional ingredients
+  missedIngredients: string[]
+  usedIngredients: string[]
   servings: number
   tags: string[]
-  // Optional runtime-calculated fields (added by filtering logic)
-  usedIngredients?: string[]
-  missedIngredients?: string[]
   isCreative?: boolean
+  strArea?: string
+  strInstructions?: string
+  strSource?: string
+  strYoutube?: string
 }
 
-/**
- * Local recipe database
- * Add your recipes here in the following format:
- * 
- * {
- *   id: 1,
- *   title: 'Recipe Name',
- *   image: 'Image URL',
- *   readyInMinutes: 30,
- *   difficulty: 2,
- *   requiredIngredients: ['ingredient1', 'ingredient2'],
- *   optionalIngredients: ['ingredient3'],
- *   servings: 4,
- *   tags: ['tag1', 'tag2']
- * }
- */
-export const RECIPES: Recipe[] = []
+export const AREA_FLAG_MAP: Record<string, string> = {
+  'American':     '🇺🇸',
+  'British':      '🇬🇧',
+  'Canadian':     '🇨🇦',
+  'Chinese':      '🇨🇳',
+  'Croatian':     '🇭🇷',
+  'Dutch':        '🇳🇱',
+  'Egyptian':     '🇪🇬',
+  'Filipino':     '🇵🇭',
+  'French':       '🇫🇷',
+  'Greek':        '🇬🇷',
+  'Indian':       '🇮🇳',
+  'Irish':        '🇮🇪',
+  'Italian':      '🇮🇹',
+  'Jamaican':     '🇯🇲',
+  'Japanese':     '🇯🇵',
+  'Kenyan':       '🇰🇪',
+  'Malaysian':    '🇲🇾',
+  'Mexican':      '🇲🇽',
+  'Moroccan':     '🇲🇦',
+  'Polish':       '🇵🇱',
+  'Portuguese':   '🇵🇹',
+  'Russian':      '🇷🇺',
+  'Spanish':      '🇪🇸',
+  'Thai':         '🇹🇭',
+  'Tunisian':     '🇹🇳',
+  'Turkish':      '🇹🇷',
+  'Ukrainian':    '🇺🇦',
+  'Unknown':      '🌍',
+  'Vietnamese':   '🇻🇳',
+}
 
-/**
- * Suggested ingredients for autocomplete
- * Add here the ingredients you want to appear in quick suggestions
- */
 export const SUGGESTED_INGREDIENTS = [
-  'chicken',
-  'eggs',
-  'tomato',
-  'onion',
-  'garlic',
-  'potato',
-  'carrot',
-  'pasta',
-  'rice',
-  'olive oil',
-  'lemon',
-  'spinach',
-  'mushrooms',
-  'tuna',
-  'cheese',
-  'butter',
-  'cream',
-  'beans',
+  'chicken', 
+  'eggs', 
+  'tomato', 
+  'onion', 
+  'garlic', 
+  'potato', 
+  'carrot', 
+  'pasta'
 ]
