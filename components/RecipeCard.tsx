@@ -1,7 +1,9 @@
 'use client'
 
 import Image from 'next/image'
-import { AREA_FLAG_MAP, Recipe } from '../lib/mockData'
+import { useFavorites } from '../hooks/useFavorites'
+
+import { Recipe } from '../lib/mockData'
 
 interface RecipeCardProps {
   recipe: Recipe
@@ -31,16 +33,14 @@ function StarRating({ value }: { value: number }) {
 }
 
 export default function RecipeCard({ recipe, style, onClick }: RecipeCardProps) {
+  const { isFavorite, toggleFavorite, mounted } = useFavorites()
   const missingCount = recipe.missedIngredients.length
   const hasAll = missingCount === 0
-  const flag = recipe.strArea ? (AREA_FLAG_MAP[recipe.strArea] ?? null) : null
+  const recipeId = Number(recipe.id)
+  const favorited = isFavorite(recipeId)
 
   return (
-    <article className="recipe-card" style={style} onClick={onClick} tabIndex={0}
-      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') onClick?.() }}
-      role="button"
-      aria-label={`View recipe: ${recipe.title}`}
-    >
+    <article className="recipe-card" style={style} onClick={onClick}>
       <div className="recipe-card__image-wrap">
         <Image
           src={recipe.image}
@@ -50,8 +50,24 @@ export default function RecipeCard({ recipe, style, onClick }: RecipeCardProps) 
           className="recipe-card__image"
           style={{ objectFit: 'cover' }}
         />
+
+        {/* Heart button — sits in the top-right corner of the image */}
+        {mounted && (
+          <button
+            className={`heart-btn${favorited ? ' heart-btn--active' : ''}`}
+            onClick={(e) => {
+              e.stopPropagation()
+              toggleFavorite(recipeId)
+            }}
+            aria-label={favorited ? `Remove ${recipe.title} from favorites` : `Add ${recipe.title} to favorites`}
+            aria-pressed={favorited}
+          >
+            <HeartIcon filled={favorited} />
+          </button>
+        )}
+
         {recipe.isCreative && (
-          <span className="badge badge--creative">✨ Creative Chef</span>
+          <span className="badge badge--creative">✨ Creative</span>
         )}
         <span className={`badge badge--missing${hasAll ? ' badge--complete' : ''}`}>
           {hasAll ? '✓ You have it all!' : `Missing ${missingCount}`}
@@ -88,21 +104,12 @@ export default function RecipeCard({ recipe, style, onClick }: RecipeCardProps) 
         <div className="recipe-card__divider" />
 
         <div className="recipe-card__footer">
-          {/* Stars + flag on the same line */}
-          <div className="recipe-card__footer-row">
-            <StarRating value={recipe.difficulty} />
-            {flag && (
-              <span className="recipe-card__flag" title={recipe.strArea}>
-                {flag}
-              </span>
-            )}
-          </div>
-
+          <StarRating value={recipe.difficulty} />
           {missingCount > 0 && (
             <div className="missing-list">
               <span className="missing-list__label">Missing: </span>
               {recipe.missedIngredients.map((ing, i) => (
-                <span key={`${ing}-${i}`}>
+                <span key={ing}>
                   <span className="missing-list__item">{ing}</span>
                   {i < recipe.missedIngredients.length - 1 && ', '}
                 </span>
@@ -113,7 +120,7 @@ export default function RecipeCard({ recipe, style, onClick }: RecipeCardProps) 
       </div>
 
       <div className="recipe-card__cta">
-        <button className="recipe-card__btn" tabIndex={-1}>View Recipe</button>
+        <button className="recipe-card__btn">View Recipe</button>
       </div>
 
       <style jsx>{`
@@ -133,10 +140,6 @@ export default function RecipeCard({ recipe, style, onClick }: RecipeCardProps) 
           transform: translateY(-4px);
           box-shadow: var(--shadow-lg);
         }
-        .recipe-card:focus-visible {
-          outline: 2px solid var(--terra);
-          outline-offset: 3px;
-        }
         .recipe-card__image-wrap {
           position: relative;
           height: 200px;
@@ -152,6 +155,46 @@ export default function RecipeCard({ recipe, style, onClick }: RecipeCardProps) 
         .recipe-card:hover .recipe-card__image {
           transform: scale(1.04);
         }
+
+        /* ── Heart button ── */
+        .heart-btn {
+          position: absolute;
+          top: 10px;
+          right: 10px;
+          width: 34px;
+          height: 34px;
+          border-radius: 50%;
+          border: none;
+          background: rgba(255,255,255,0.88);
+          backdrop-filter: blur(6px);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          cursor: pointer;
+          z-index: 10;
+          transition: transform 0.2s var(--ease-spring), background 0.15s;
+          /* Starts invisible, fades in on card hover */
+          opacity: 0;
+          transform: scale(0.85);
+        }
+        .recipe-card:hover .heart-btn {
+          opacity: 1;
+          transform: scale(1);
+        }
+        /* Once favorited, always visible */
+        .heart-btn--active {
+          opacity: 1 !important;
+          transform: scale(1) !important;
+          background: rgba(255,255,255,0.95);
+        }
+        .heart-btn:hover {
+          transform: scale(1.15) !important;
+          background: white;
+        }
+        .heart-btn:active {
+          transform: scale(0.92) !important;
+        }
+
         .badge {
           position: absolute;
           padding: 4px 10px;
@@ -210,22 +253,6 @@ export default function RecipeCard({ recipe, style, onClick }: RecipeCardProps) 
         }
         .recipe-card__divider { height: 1px; background: var(--border); }
         .recipe-card__footer { display: flex; flex-direction: column; gap: 7px; }
-        .recipe-card__footer-row {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          gap: 8px;
-        }
-        .recipe-card__flag {
-          font-size: 1.35rem;
-          line-height: 1;
-          flex-shrink: 0;
-          filter: drop-shadow(0 1px 2px rgba(0,0,0,0.12));
-          transition: transform 0.2s var(--ease-spring);
-        }
-        .recipe-card:hover .recipe-card__flag {
-          transform: scale(1.15) rotate(-5deg);
-        }
         .missing-list { font-size: 0.75rem; color: var(--brown); }
         .missing-list__label { font-weight: 600; color: var(--terra); }
         .missing-list__item {
@@ -268,5 +295,27 @@ export default function RecipeCard({ recipe, style, onClick }: RecipeCardProps) 
         .recipe-card__btn:hover { background: var(--green-mid); }
       `}</style>
     </article>
+  )
+}
+
+// ── Inline SVG heart to avoid external icon library dependency
+function HeartIcon({ filled }: { filled: boolean }) {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill={filled ? '#c5572a' : 'none'}
+      stroke={filled ? '#c5572a' : '#7A6248'}
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      style={{
+        transition: 'fill 0.2s, stroke 0.2s, transform 0.2s',
+        transform: filled ? 'scale(1.1)' : 'scale(1)',
+      }}
+    >
+      <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+    </svg>
   )
 }

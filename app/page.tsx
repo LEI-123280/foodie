@@ -8,6 +8,8 @@ import RecipeModal from '@/components/RecipeModal'
 import { buscarReceitasPorIngredientes } from '@/lib/api'
 import { Recipe } from '@/lib/mockData'
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useFavorites } from '../hooks/useFavorites'
+import { useRecentlyViewed } from '../hooks/useRecentlyViewed'
 
 const DEFAULT_FILTERS: Filters = {
   maxMissing: null,
@@ -28,6 +30,9 @@ export default function Home() {
   const [isLoading, setIsLoading] = useState(false)
 
   const emojiContainerRef = useRef<HTMLDivElement>(null)
+
+  const { favorites, mounted: favMounted } = useFavorites()
+  const { recentIds, addRecentlyViewed, mounted: recentMounted } = useRecentlyViewed()
 
   /* ── Emoji spawner ── */
   useEffect(() => {
@@ -157,6 +162,19 @@ export default function Home() {
           <nav className="header__nav">
             <a className="header__nav-link" href="#">How it works</a>
             <a className="header__nav-link" href="#">Creative Chef ✨</a>
+            
+            {favMounted && favorites.length > 0 && (
+              <button className="header__nav-btn" onClick={() => console.log('Abrir Favoritos')}>
+                Favorites
+                <span className="nav-badge">{favorites.length}</span>
+              </button>
+            )}
+
+            {recentMounted && recentIds.length > 0 && (
+              <button className="header__nav-btn" onClick={() => console.log('Abrir Histórico')}>
+                History
+              </button>
+            )}
           </nav>
         </div>
       </header>
@@ -207,7 +225,11 @@ export default function Home() {
                       key={recipe.id}
                       recipe={recipe}
                       style={{ animationDelay: `${i * 0.06}s` }}
-                      onClick={() => setSelectedRecipe(recipe)}
+                      onClick={() => {
+                        setSelectedRecipe(recipe)
+                        addRecentlyViewed(Number(recipe.id))
+                        
+                      }}
                     />
                   ))
                 )}
@@ -300,6 +322,31 @@ export default function Home() {
           transition: color 0.15s;
         }
         .header__nav-link:hover { color: var(--green); }
+        .header__nav-btn {
+          background: none;
+          border: none;
+          font-size: 0.875rem;
+          color: var(--brown);
+          font-family: var(--font-body, sans-serif);
+          font-weight: 500;
+          cursor: pointer;
+          display: flex;
+          align-items: center;
+          gap: 6px;
+          padding: 0;
+          transition: color 0.15s;
+        }
+        .header__nav-btn:hover { 
+          color: var(--green); 
+        }
+        .nav-badge {
+          background: var(--terra-light);
+          color: var(--terra);
+          padding: 2px 7px;
+          border-radius: 99px;
+          font-size: 0.7rem;
+          font-weight: 700;
+        }
         .hero {
           position: relative;
           padding: 80px 24px 64px;

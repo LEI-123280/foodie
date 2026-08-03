@@ -3,6 +3,7 @@
 import Image from 'next/image'
 import { useEffect } from 'react'
 import { AREA_FLAG_MAP, Recipe } from '../lib/mockData'
+import RecipeExternalLinks from './RecipeExternalLinks'
 
 interface RecipeModalProps {
   recipe: Recipe
@@ -121,7 +122,6 @@ export default function RecipeModal({ recipe, onClose }: RecipeModalProps) {
             </div>
           </section>
 
-          {/* ── SECÇÃO DE INSTRUÇÕES CORRIGIDA ── */}
           <section className="section">
             <h3 className="section-title">Instructions</h3>
             <div className="instructions-card">
@@ -134,6 +134,13 @@ export default function RecipeModal({ recipe, onClose }: RecipeModalProps) {
               )}
             </div>
           </section>
+
+          {/* ── External links: YouTube search + original source ── */}
+          <RecipeExternalLinks
+            title={recipe.title}
+            strSource={recipe.strSource}
+          />
+
         </div>
       </div>
 
@@ -266,7 +273,6 @@ export default function RecipeModal({ recipe, onClose }: RecipeModalProps) {
         .pill--missed .pill-dot { background: #c5572a; }
         .pill-status { font-size: 0.65rem; font-weight: 700; opacity: 0.7; letter-spacing: 0.05em; }
         
-        /* ── CSS DAS INSTRUÇÕES CORRIGIDO ── */
         .instructions-card {
           background: white;
           border-radius: 16px;

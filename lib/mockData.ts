@@ -53,7 +53,7 @@ export const SUGGESTED_INGREDIENTS = [
   'tomato', 
   'onion', 
   'garlic', 
-  'potato', 
+  'potatoes', 
   'carrot', 
   'pasta'
 ]
