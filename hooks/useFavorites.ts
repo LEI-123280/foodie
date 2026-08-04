@@ -1,50 +1,32 @@
 'use client'
 
+import { getUserId } from '@/lib/userId'
 import { useCallback, useEffect, useState } from 'react'
 
-const STORAGE_KEY = 'foodie:favorites'
+const key = () => `foodie:favorites:${getUserId()}`
 
 export function useFavorites() {
-  const [favorites, setFavorites] = useState<number[]>([])
+  const [favorites, setFavorites] = useState<string[]>([])
   const [mounted, setMounted] = useState(false)
 
-  // Hydration guard: only read localStorage after mount on client
   useEffect(() => {
     setMounted(true)
     try {
-      const stored = localStorage.getItem(STORAGE_KEY)
+      const stored = localStorage.getItem(key())
       if (stored) setFavorites(JSON.parse(stored))
-    } catch {
-      // localStorage unavailable or corrupt — start fresh
-    }
+    } catch {}
   }, [])
 
-  const persist = useCallback((ids: number[]) => {
-    setFavorites(ids)
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(ids))
-    } catch {
-      // Storage quota exceeded or private browsing — silently fail
-    }
+  const toggleFavorite = useCallback((id: string) => {
+    setFavorites(prev => {
+      const next = prev.includes(id) ? prev.filter(f => f !== id) : [...prev, id]
+      try { localStorage.setItem(key(), JSON.stringify(next)) } catch {}
+      return next
+    })
   }, [])
-
-  const toggleFavorite = useCallback(
-    (id: number) => {
-      setFavorites((prev) => {
-        const next = prev.includes(id)
-          ? prev.filter((f) => f !== id)
-          : [...prev, id]
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(next))
-        } catch {}
-        return next
-      })
-    },
-    []
-  )
 
   const isFavorite = useCallback(
-    (id: number) => mounted && favorites.includes(id),
+    (id: string) => mounted && favorites.includes(id),
     [favorites, mounted]
   )
 

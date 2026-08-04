@@ -36,7 +36,7 @@ export default function RecipeCard({ recipe, style, onClick }: RecipeCardProps) 
   const { isFavorite, toggleFavorite, mounted } = useFavorites()
   const missingCount = recipe.missedIngredients.length
   const hasAll = missingCount === 0
-  const recipeId = Number(recipe.id)
+  const recipeId = recipe.id
   const favorited = isFavorite(recipeId)
 
   return (

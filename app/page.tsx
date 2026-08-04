@@ -5,6 +5,7 @@ import FilterBar, { Filters } from '@/components/FilterBar'
 import IngredientInput from '@/components/IngredientInput'
 import RecipeCard from '@/components/RecipeCard'
 import RecipeModal from '@/components/RecipeModal'
+import RecipesPanel from '@/components/RecipesPanel'
 import { buscarReceitasPorIngredientes } from '@/lib/api'
 import { Recipe } from '@/lib/mockData'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -29,9 +30,12 @@ export default function Home() {
   const [recipes, setRecipes] = useState<Recipe[]>([])
   const [isLoading, setIsLoading] = useState(false)
 
+  const [panelOpen, setPanelOpen] = useState(false)
+  const [panelTab, setPanelTab] = useState<'favorites' | 'history'>('favorites')
+
   const emojiContainerRef = useRef<HTMLDivElement>(null)
 
-  const { favorites, mounted: favMounted } = useFavorites()
+  const { favorites, toggleFavorite, mounted: favMounted } = useFavorites()
   const { recentIds, addRecentlyViewed, mounted: recentMounted } = useRecentlyViewed()
 
   /* ── Emoji spawner ── */
@@ -146,6 +150,19 @@ export default function Home() {
         />
       )}
 
+      <RecipesPanel
+        open={panelOpen}
+        initialTab={panelTab}
+        favoriteIds={favMounted ? favorites : []}
+        historyIds={recentMounted ? recentIds : []}
+        onClose={() => setPanelOpen(false)}
+        onOpenRecipe={(recipe) => {
+          setSelectedRecipe(recipe)
+          addRecentlyViewed(recipe.id)
+        }}
+        onToggleFavorite={(id) => toggleFavorite(id)}
+      />
+
       <header className="header">
         <div className="header__inner">
           <div className="header__logo">
@@ -164,15 +181,24 @@ export default function Home() {
             <a className="header__nav-link" href="#">Creative Chef ✨</a>
             
             {favMounted && favorites.length > 0 && (
-              <button className="header__nav-btn" onClick={() => console.log('Abrir Favoritos')}>
+              <button
+                className="header__nav-btn"
+                onClick={() => { setPanelTab('favorites'); setPanelOpen(true) }}
+              >
                 Favorites
                 <span className="nav-badge">{favorites.length}</span>
               </button>
             )}
 
             {recentMounted && recentIds.length > 0 && (
-              <button className="header__nav-btn" onClick={() => console.log('Abrir Histórico')}>
+              <button
+                className="header__nav-btn"
+                onClick={() => { setPanelTab('history'); setPanelOpen(true) }}
+              >
                 History
+                {recentIds.length > 0 && (
+                  <span className="nav-badge">{recentIds.length}</span>
+                )}
               </button>
             )}
           </nav>
@@ -227,7 +253,7 @@ export default function Home() {
                       style={{ animationDelay: `${i * 0.06}s` }}
                       onClick={() => {
                         setSelectedRecipe(recipe)
-                        addRecentlyViewed(Number(recipe.id))
+                        addRecentlyViewed(recipe.id)
                         
                       }}
                     />
