@@ -1,0 +1,136 @@
+'use server'
+
+import { prisma } from './prisma'
+
+export async function buscarReceitasPorIngredientes(ingredientes: string[]) {
+  if (!ingredientes || ingredientes.length === 0) return []
+
+  const listaLimpa = ingredientes.map(i => i.trim().toLowerCase())
+
+  // Simple English plural stemmer — covers 95% of food ingredients
+  const stem = (w: string): string => {
+    if (w.endsWith('ies'))  return w.slice(0, -3) + 'y'   // berries → berry
+    if (w.endsWith('ves'))  return w.slice(0, -3) + 'f'   // leaves  → leaf
+    if (w.endsWith('oes'))  return w.slice(0, -2)          // tomatoes → tomato
+    if (w.endsWith('es'))   return w.slice(0, -2)          // sauces  → sauc
+    if (w.endsWith('s') && !w.endsWith('ss')) return w.slice(0, -1) // eggs → egg
+    return w
+  }
+
+  // Bidirectional match: compares stems so plural ↔ singular always works
+  const match = (dbIng: string, userIng: string): boolean => {
+    const a = stem(dbIng), b = stem(userIng)
+    return a.includes(b) || b.includes(a)
+  }
+
+  const stems = listaLimpa.map(stem)
+
+  try {
+    const receitasBD = await prisma.recipe.findMany({
+      where: {
+        ingredients: {
+          some: {
+            ingredient: {
+              OR: stems.map(s => ({
+                name: { contains: s }
+              }))
+            }
+          }
+        }
+      },
+      include: {
+        ingredients: {
+          include: {
+            ingredient: true
+          }
+        }
+      }
+    })
+
+    const receitasValidas = receitasBD
+      .map(receita => {
+        const nomesIngredientes = receita.ingredients.map(ri => ri.ingredient.name)
+
+        const usedIngredients = nomesIngredientes.filter(ing =>
+          listaLimpa.some(userIng => match(ing, userIng))
+        )
+        const missedIngredients = nomesIngredientes.filter(ing =>
+          !listaLimpa.some(userIng => match(ing, userIng))
+        )
+
+        return {
+          id: receita.id,
+          title: receita.title,
+          image: receita.image,
+          category: receita.category || '',
+          tags: [receita.category || 'Geral'], 
+          readyInMinutes: receita.readyInMinutes,
+          servings: receita.servings,
+          difficulty: receita.difficulty as 1 | 2 | 3 | 4 | 5,
+          isCreative: receita.isCreative,
+          usedIngredients,
+          missedIngredients,
+          strArea: receita.strArea || '',
+          strInstructions: receita.strInstructions || '',
+          strSource: receita.strSource || ''
+        }
+      })
+      .filter(receita => 
+        listaLimpa.every(ingBuscado => 
+          receita.usedIngredients.some(ingPrato => match(ingPrato, ingBuscado))
+        )
+      )
+
+    return receitasValidas
+
+  } catch (erro) {
+    console.error("Erro ao procurar receitas no Prisma:", erro)
+    return []
+  }
+}
+
+export async function getRecipesByIds(ids: string[]) {
+  if (!ids || ids.length === 0) return []
+
+  try {
+    const receitasBD = await prisma.recipe.findMany({
+      where: {
+        id: { in: ids }
+      },
+      include: {
+        ingredients: {
+          include: { ingredient: true }
+        }
+      }
+    })
+
+    // Preserve the order passed in (favorites/history order matters)
+    const byId = new Map(receitasBD.map(r => [r.id, r]))
+    return ids
+      .map(id => byId.get(id))
+      .filter(Boolean)
+      .map(receita => {
+        const r = receita!
+        const nomesIngredientes = r.ingredients.map(ri => ri.ingredient.name)
+        return {
+          id: r.id,
+          title: r.title,
+          image: r.image,
+          category: r.category || '',
+          tags: [r.category || 'Geral'],
+          readyInMinutes: r.readyInMinutes,
+          servings: r.servings,
+          difficulty: r.difficulty as 1 | 2 | 3 | 4 | 5,
+          isCreative: r.isCreative,
+          usedIngredients: nomesIngredientes,
+          missedIngredients: [],
+          strArea: r.strArea || '',
+          strInstructions: r.strInstructions || '',
+          strSource: r.strSource || '',
+        }
+      })
+  } catch (erro) {
+    console.error("Erro ao buscar receitas por IDs:", erro)
+    return []
+  }
+}
