@@ -1,40 +1,38 @@
 @import "tailwindcss";
 
-/* ── Design Tokens (Dark Mode) ───────────────────────────── */
+/* ── Design Tokens (Dark Editorial Aesthetic - implementation_plan.md) ───── */
 :root {
-  --bg:           #141414;
-  --bg-raised:    #1E1E1E;
-  --bg-subtle:    #252525;
-  --text:         #F5F0E8;
-  --text-muted:   #9A9080;
-  --accent:       #D4943A;
-  --accent-hover: #E5A93C;
-  --accent-dim:   #3D3020;
-  --green:        #2C3E2E;
-  --green-mid:    #4A6B3A;
-  --green-light:  rgba(44,62,46,0.3);
-  --terra:        #D4943A;
-  --terra-light:  #3D3020;
-  --white:        #F5F0E8;
-  --border:       #2A2A2A;
-  --border-light: #363636;
+  --bg:           #141414; /* Deep charcoal page background */
+  --bg-raised:    #1E1E1E; /* Elevated card surface */
+  --bg-subtle:    #252525; /* Filter & input surface */
+  --bg-dark:      #0C0C0C; /* Deepest black footer */
+  --text:         #F5F0E8; /* Warm off-white primary text */
+  --text-muted:   #9A9080; /* Warm gray secondary text */
+  --green:        #2A4A1E; /* Primary Forest Green (implementation plan) */
+  --green-mid:    #3A523D;
+  --green-light:  #A3B59D; /* Soft readable sage green */
+  --accent:       #D4943A; /* Golden ochre accent */
+  --accent-hover: #E5A54B;
+  --terra:        #E07A5F; /* Terracotta for missing items */
+  --white:        #FFFFFF;
+  --border:       #3A3A3A;
+  --border-light: #2A2A2A;
 
   --radius-sm:  6px;
   --radius-md:  12px;
   --radius-lg:  20px;
-  --radius-xl:  32px;
+  --radius-xl:  28px;
 
-  --shadow-sm:   0 1px 3px rgba(0,0,0,0.3);
-  --shadow-md:   0 4px 12px rgba(0,0,0,0.4);
-  --shadow-lg:   0 12px 32px rgba(0,0,0,0.5);
-  --shadow-card: 0 2px 8px rgba(0,0,0,0.3);
-  --shadow-glow: 0 0 20px rgba(212,148,58,0.15);
+  --shadow-sm:   0 2px 4px rgba(0,0,0,0.4);
+  --shadow-md:   0 6px 16px rgba(0,0,0,0.5);
+  --shadow-lg:   0 16px 40px rgba(0,0,0,0.7);
+  --shadow-card: 0 4px 12px rgba(0,0,0,0.4), 0 0 0 1px rgba(255,255,255,0.05);
 
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --ease-out:    cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* ── Base ───────────────────────────────────────────────── */
+/* ── Base Reset ───────────────────────────────────────────── */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 html { font-size: 16px; scroll-behavior: smooth; }
@@ -46,14 +44,23 @@ body {
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   min-height: 100vh;
+  overflow-x: hidden;
+}
+
+.font-mono {
+  font-family: var(--font-mono, 'Space Mono', monospace);
+}
+
+.font-display {
+  font-family: var(--font-display, 'Playfair Display', serif);
 }
 
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: var(--bg); }
-::-webkit-scrollbar-thumb { background: #444; border-radius: 3px; }
+::-webkit-scrollbar-thumb { background: #3A3A3A; border-radius: 3px; }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--green-light);
   outline-offset: 3px;
   border-radius: var(--radius-sm);
 }
@@ -64,33 +71,12 @@ body {
   to   { opacity: 1; transform: translateY(0); }
 }
 
-@keyframes revealUp {
-  from { opacity: 0; transform: translateY(28px); }
-  to   { opacity: 1; transform: translateY(0); }
+@keyframes bounceSlow {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
 }
 
-@keyframes tagPop {
-  0%   { opacity: 0; transform: scale(0.7) translateY(4px); }
-  70%  { transform: scale(1.05) translateY(0); }
-  100% { opacity: 1; transform: scale(1) translateY(0); }
-}
-
-@keyframes pulse {
-  0%, 100% { opacity: 1; }
-  50%       { opacity: 0.4; }
-}
-
-@keyframes shimmer {
-  0%   { background-position: -200% 0; }
-  100% { background-position: 200% 0; }
-}
-
-.animate-fade-up { animation: fadeUp 0.5s var(--ease-out) both; }
-.animate-fade-up-delay-1 { animation-delay: 0.1s; }
-.animate-fade-up-delay-2 { animation-delay: 0.2s; }
-.animate-fade-up-delay-3 { animation-delay: 0.3s; }
-
-/* Scroll reveal — applied via IntersectionObserver */
+/* Scroll reveal */
 .reveal {
   opacity: 0;
   transform: translateY(28px);

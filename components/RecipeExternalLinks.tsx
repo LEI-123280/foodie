@@ -14,9 +14,9 @@ export default function RecipeExternalLinks({ title, strSource }: RecipeExternal
 
   return (
     <div className="external-links">
-      <span className="external-links__label">Explore more</span>
+      <span className="external-links__label font-mono">Explore more</span>
 
-      <div className="external-links__actions">
+      <div className="external-links__actions font-mono">
         {/* YouTube — always shown */}
         <a
           href={youtubeUrl}
@@ -50,16 +50,16 @@ export default function RecipeExternalLinks({ title, strSource }: RecipeExternal
         .external-links {
           display: flex;
           align-items: center;
-          gap: 10px;
-          padding-top: 16px;
+          gap: 12px;
+          padding-top: 20px;
           border-top: 1px solid var(--border);
           flex-wrap: wrap;
         }
 
         .external-links__label {
           font-size: 0.72rem;
-          font-weight: 600;
-          color: var(--brown-light);
+          font-weight: 700;
+          color: var(--text-muted);
           text-transform: uppercase;
           letter-spacing: 0.08em;
           white-space: nowrap;
@@ -68,60 +68,56 @@ export default function RecipeExternalLinks({ title, strSource }: RecipeExternal
 
         .external-links__actions {
           display: flex;
-          gap: 8px;
+          gap: 10px;
           flex-wrap: wrap;
         }
 
         .ext-btn {
           display: inline-flex;
           align-items: center;
-          gap: 6px;
-          padding: 6px 13px;
+          gap: 8px;
+          padding: 8px 16px;
           border-radius: 99px;
-          border: 1.5px solid var(--border);
-          background: var(--white);
-          font-family: var(--font-body, sans-serif);
+          border: 1px solid var(--border);
+          background: var(--bg-subtle);
           font-size: 0.78rem;
-          font-weight: 500;
-          color: var(--brown);
+          font-weight: 600;
+          color: var(--text);
           text-decoration: none;
-          transition: all 0.18s ease;
+          transition: all 0.2s ease;
           cursor: pointer;
           white-space: nowrap;
+          box-shadow: var(--shadow-sm);
         }
 
-        /* The arrow only appears on hover — the "ponytail" trick:
-           it stays hidden until you pull attention to the button */
         .ext-btn :global(.ext-arrow) {
-          opacity: 0;
-          transform: translate(-3px, 3px);
+          opacity: 0.6;
+          transform: translate(0, 0);
           transition: opacity 0.15s, transform 0.15s;
         }
 
         .ext-btn:hover :global(.ext-arrow) {
           opacity: 1;
-          transform: translate(0, 0);
+          transform: translate(2px, -2px);
         }
 
         .ext-btn--youtube:hover {
-          border-color: #FF0000;
-          color: #CC0000;
-          background: #FFF5F5;
-          box-shadow: 0 2px 8px rgba(255,0,0,0.10);
+          border-color: #E53935;
+          color: #FFFFFF;
+          background: #C62828;
+          box-shadow: 0 4px 12px rgba(229,57,53,0.3);
         }
 
         .ext-btn--source:hover {
-          border-color: var(--terra);
-          color: var(--terra);
-          background: var(--terra-light);
-          box-shadow: 0 2px 8px rgba(197,87,42,0.10);
+          border-color: #4A6246;
+          color: #FFFFFF;
+          background: #2A4A1E;
+          box-shadow: 0 4px 12px rgba(42,74,30,0.3);
         }
       `}</style>
     </div>
   )
 }
-
-/* ── Inline SVG icons — zero external dependencies ── */
 
 function YouTubeIcon() {
   return (

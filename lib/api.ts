@@ -1,5 +1,6 @@
 'use server'
 
+import { MOCK_RECIPES } from './mockData'
 import { prisma } from './prisma'
 
 export async function buscarReceitasPorIngredientes(ingredientes: string[]) {
@@ -59,7 +60,7 @@ export async function buscarReceitasPorIngredientes(ingredientes: string[]) {
         )
 
         return {
-          id: receita.id,
+          id: String(receita.id),
           title: receita.title,
           image: receita.image,
           category: receita.category || '',
@@ -89,13 +90,14 @@ export async function buscarReceitasPorIngredientes(ingredientes: string[]) {
   }
 }
 
-export async function getRecipesByIds(ids: string[]) {
+export async function getRecipesByIds(ids: (string | number)[]) {
   if (!ids || ids.length === 0) return []
+  const stringIds = ids.map(id => String(id).trim()).filter(Boolean)
 
   try {
     const receitasBD = await prisma.recipe.findMany({
       where: {
-        id: { in: ids }
+        id: { in: stringIds }
       },
       include: {
         ingredients: {
@@ -104,33 +106,42 @@ export async function getRecipesByIds(ids: string[]) {
       }
     })
 
-    // Preserve the order passed in (favorites/history order matters)
-    const byId = new Map(receitasBD.map(r => [r.id, r]))
-    return ids
-      .map(id => byId.get(id))
-      .filter(Boolean)
-      .map(receita => {
-        const r = receita!
-        const nomesIngredientes = r.ingredients.map(ri => ri.ingredient.name)
-        return {
-          id: r.id,
-          title: r.title,
-          image: r.image,
-          category: r.category || '',
-          tags: [r.category || 'Geral'],
-          readyInMinutes: r.readyInMinutes,
-          servings: r.servings,
-          difficulty: r.difficulty as 1 | 2 | 3 | 4 | 5,
-          isCreative: r.isCreative,
-          usedIngredients: nomesIngredientes,
-          missedIngredients: [],
-          strArea: r.strArea || '',
-          strInstructions: r.strInstructions || '',
-          strSource: r.strSource || '',
+    const dbMap = new Map(receitasBD.map(r => [String(r.id), r]))
+    const mockMap = new Map(MOCK_RECIPES.map(m => [String(m.id), m]))
+
+    const result = stringIds
+      .map(id => {
+        if (dbMap.has(id)) {
+          const r = dbMap.get(id)!
+          const nomesIngredientes = r.ingredients.map(ri => ri.ingredient.name)
+          return {
+            id: String(r.id),
+            title: r.title,
+            image: r.image,
+            category: r.category || '',
+            tags: [r.category || 'Geral'],
+            readyInMinutes: r.readyInMinutes,
+            servings: r.servings,
+            difficulty: r.difficulty as 1 | 2 | 3 | 4 | 5,
+            isCreative: r.isCreative,
+            usedIngredients: nomesIngredientes,
+            missedIngredients: [],
+            strArea: r.strArea || '',
+            strInstructions: r.strInstructions || '',
+            strSource: r.strSource || '',
+          }
         }
+        if (mockMap.has(id)) {
+          return mockMap.get(id)!
+        }
+        return null
       })
+      .filter(Boolean)
+
+    return result
   } catch (erro) {
     console.error("Erro ao buscar receitas por IDs:", erro)
-    return []
+    const mockMap = new Map(MOCK_RECIPES.map(m => [String(m.id), m]))
+    return stringIds.map(id => mockMap.get(id)).filter(Boolean)
   }
 }

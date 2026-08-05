@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { Inter, Playfair_Display } from 'next/font/google'
+import { Inter, Playfair_Display, Space_Mono } from 'next/font/google'
 import './globals.css'
 
 const playfair = Playfair_Display({
@@ -14,8 +14,15 @@ const inter = Inter({
   display: 'swap',
 })
 
+const spaceMono = Space_Mono({
+  weight: ['400', '700'],
+  subsets: ['latin'],
+  variable: '--font-mono',
+  display: 'swap',
+})
+
 export const metadata: Metadata = {
-  title: 'Foodie - Recipe Finder',
+  title: 'Foodie - Everyday Cooking',
   description: 'Transform what you have at home into an incredible meal. Zero waste, zero stress.',
 }
 
@@ -25,7 +32,7 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en" className={`${playfair.variable} ${inter.variable}`}>
+    <html lang="en" className={`${playfair.variable} ${inter.variable} ${spaceMono.variable}`}>
       <body>{children}</body>
     </html>
   )

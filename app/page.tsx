@@ -8,6 +8,7 @@ import RecipeModal from '@/components/RecipeModal'
 import RecipesPanel from '@/components/RecipesPanel'
 import { buscarReceitasPorIngredientes } from '@/lib/api'
 import { Recipe } from '@/lib/mockData'
+import Image from 'next/image'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useFavorites } from '../hooks/useFavorites'
 import { useRecentlyViewed } from '../hooks/useRecentlyViewed'
@@ -35,13 +36,15 @@ export default function Home() {
 
   const [scrolled, setScrolled] = useState(false)
   const [activeVideo, setActiveVideo] = useState(0)
+  const [emailInput, setEmailInput] = useState('')
+  const [subscribed, setSubscribed] = useState(false)
 
   const { favorites, toggleFavorite, mounted: favMounted } = useFavorites()
   const { recentIds, addRecentlyViewed, mounted: recentMounted } = useRecentlyViewed()
 
   /* ── Scroll-aware navbar ── */
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 60)
+    const onScroll = () => setScrolled(window.scrollY > 50)
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
@@ -72,7 +75,7 @@ export default function Home() {
     return () => observer.disconnect()
   }, [])
 
-  /* ── Recipe Fetching from Prisma ── */
+  /* ── Recipe Fetching ── */
   useEffect(() => {
     async function loadRecipes() {
       if (ingredients.length === 0) {
@@ -93,7 +96,7 @@ export default function Home() {
 
     const timeoutId = setTimeout(() => {
       loadRecipes()
-    }, 400)
+    }, 100)
 
     return () => clearTimeout(timeoutId)
   }, [ingredients])
@@ -145,33 +148,35 @@ export default function Home() {
         onToggleFavorite={(id) => toggleFavorite(id)}
       />
 
-      {/* ── HEADER ── */}
+      {/* ── NAVBAR (Perfectly Centered Brand Logo) ── */}
       <header className={`header${scrolled ? ' header--scrolled' : ''}`}>
         <div className="header__inner">
-          <div className="header__logo">foodie</div>
-          <nav className="header__nav">
-            <a className="header__nav-link" href="#how">How it works</a>
-            <a className="header__nav-link" href="#how">Creative Chef ✨</a>
-            
-            {favMounted && favorites.length > 0 && (
+          <div className="header__left font-mono">
+            <span>MENU</span>
+          </div>
+
+          {/* Centered Brand Logo */}
+          <div className="header__brand">
+            <span className="brand-title">foodie</span>
+            <span className="brand-sub font-mono">RECIPE FINDER</span>
+          </div>
+
+          <nav className="header__right font-mono">
+            {favMounted && (
               <button
-                className="header__nav-btn"
+                className="nav-btn"
                 onClick={() => { setPanelTab('favorites'); setPanelOpen(true) }}
               >
-                Favorites
-                <span className="nav-badge">{favorites.length}</span>
+                FAVORITES <span className="badge-count">({favorites.length})</span>
               </button>
             )}
 
-            {recentMounted && recentIds.length > 0 && (
+            {recentMounted && (
               <button
-                className="header__nav-btn"
+                className="nav-btn"
                 onClick={() => { setPanelTab('history'); setPanelOpen(true) }}
               >
-                History
-                {recentIds.length > 0 && (
-                  <span className="nav-badge">{recentIds.length}</span>
-                )}
+                HISTORY <span className="badge-count">({recentIds.length})</span>
               </button>
             )}
           </nav>
@@ -179,50 +184,58 @@ export default function Home() {
       </header>
 
       <main>
-        {/* ── HERO with video background ── */}
-        <section className="hero">
-          {/* Video layers */}
-          <div className="hero__video-container">
-            {VIDEOS.map((src, i) => (
-              <video
-                key={src}
-                className={`hero__video${activeVideo === i ? ' hero__video--active' : ''}`}
-                src={src}
-                autoPlay
-                muted
-                loop
-                playsInline
-              />
-            ))}
-            <div className="hero__overlay" />
-          </div>
-
-          <div className="hero__inner">
-            <div className="hero__eyebrow animate-fade-up">
-              <span className="hero__eyebrow-dot" />
-              Zero food waste
+        {/* ── FULL-BLEED HERO VIDEO SECTION ── */}
+        <section className="hero-section">
+          <div className="hero-banner">
+            <div className="hero-video-wrap">
+              {VIDEOS.map((src, i) => (
+                <video
+                  key={src}
+                  className={`hero-video${activeVideo === i ? ' hero-video--active' : ''}`}
+                  src={src}
+                  autoPlay
+                  muted
+                  loop
+                  playsInline
+                />
+              ))}
+              <div className="hero-overlay" />
             </div>
 
-            <h1 className="hero__title animate-fade-up animate-fade-up-delay-1">
-              What&apos;s in<br />
-              <em>your fridge?</em>
-            </h1>
-
-            <p className="hero__subtitle animate-fade-up animate-fade-up-delay-2">
-              Add the ingredients you have at home.<br />
-              We&apos;ll find what you can cook next.
-            </p>
-
-            <div className="hero__input animate-fade-up animate-fade-up-delay-3">
-              <IngredientInput ingredients={ingredients} onChange={setIngredients} />
+            <div className="hero-content">
+              <div className="hero-bottom-bar">
+                <h1 className="hero-heading font-display">
+                  100% NATURAL RECIPES SENT DIRECTLY TO YOUR KITCHEN
+                </h1>
+              </div>
             </div>
           </div>
         </section>
 
-        {/* ── RESULTS ── */}
+        {/* ── INGREDIENT SEARCH SECTION ── */}
+        <section id="search-box" className="search-section">
+          <div className="search-inner">
+            <span className="search-eyebrow font-mono">WHAT DO YOU HAVE IN YOUR FRIDGE?</span>
+            <h2 className="search-title font-display">Select your ingredients to find instant recipes</h2>
+            <IngredientInput ingredients={ingredients} onChange={setIngredients} />
+          </div>
+        </section>
+
+        {/* ── VALUE STATEMENT (Fades out when searching ingredients) ── */}
+        <section className={`statement-section${showResults ? ' statement-section--hidden' : ''}`}>
+          <h2 className="statement-heading font-display reveal">
+            You Should Be Cooking With Fresh Ingredients Every Day.
+          </h2>
+          <p className="statement-sub font-mono reveal">
+            Foodie helps you transform everyday items in your kitchen into healthy, delicious chef-approved meals.
+          </p>
+        </section>
+
+        {/* ── RESULTS SECTION ── */}
         {showResults && (
-          <section className="results">
-            <div className="results__inner">
+          <section className="results-section">
+            <div className="results-inner">
+              <h2 className="section-title font-display reveal">Recipes You Can Make Right Now</h2>
               <FilterBar
                 filters={filters}
                 onChange={setFilters}
@@ -230,9 +243,9 @@ export default function Home() {
               />
               <div className="recipe-grid">
                 {isLoading ? (
-                  <div className="loading-state">
+                  <div className="loading-state font-mono">
                     <span className="loading-spinner">🍳</span> 
-                    Finding recipes...
+                    CALCULATING INGREDIENT MATCHES...
                   </div>
                 ) : filteredRecipes.length === 0 ? (
                   <EmptyState hasIngredients={ingredients.length > 0} />
@@ -254,117 +267,264 @@ export default function Home() {
           </section>
         )}
 
-        {/* ── HOW IT WORKS ── */}
-        {ingredients.length === 0 && (
-          <section id="how" className="how-it-works">
-            <div className="how-it-works__inner">
-              <h2 className="how-it-works__title reveal">How it works</h2>
-              <div className="steps">
-                {[
-                  { icon: '🥦', step: '01', title: 'Add ingredients', desc: 'Type what you have at home — carrots, garlic, eggs…' },
-                  { icon: '🔍', step: '02', title: 'We find recipes', desc: 'We show you what you can make now and what\'s missing only 1–2 ingredients.' },
-                  { icon: '👨‍🍳', step: '03', title: 'Cook & enjoy', desc: 'Clear step-by-step, prep time, and real difficulty.' },
-                ].map((s, i) => (
-                  <div key={s.step} className="step reveal" style={{ transitionDelay: `${i * 0.12}s` }}>
-                    <div className="step__icon">{s.icon}</div>
-                    <div className="step__num">{s.step}</div>
-                    <h3 className="step__title">{s.title}</h3>
-                    <p className="step__desc">{s.desc}</p>
-                  </div>
-                ))}
+        {/* ── INTERACTIVE FAQ / HOW IT WORKS SECTION ── */}
+        <section id="how" className="feature-faq-section">
+          <div className="feature-faq-inner">
+            {/* Sticky Video Column */}
+            <div className="feature-sticky-col reveal">
+              <div className="sticky-media-card">
+                <video
+                  src="/media/lettuce-video.mp4"
+                  autoPlay
+                  muted
+                  loop
+                  playsInline
+                  className="sticky-video"
+                />
+                <div className="sticky-media-overlay" />
+                <div className="sticky-media-caption font-display">
+                  Your New Everyday Recipe Assistant.
+                </div>
               </div>
             </div>
-          </section>
-        )}
+
+            {/* Right Column: Numbered List */}
+            <div className="feature-list-col">
+              {[
+                {
+                  num: '01',
+                  q: 'Why do we use Foodie?',
+                  a: 'Foodie is made for everyday home cooking. Its intelligent ingredient matching algorithm ensures zero waste from your fridge while creating delicious, healthy meals with items you already own.'
+                },
+                {
+                  num: '02',
+                  q: 'How do we find your recipes?',
+                  a: 'Simply type or click the ingredients sitting in your fridge or pantry. We search through hundreds of chef-crafted recipes to show you immediate matches and items missing just 1-2 ingredients.'
+                },
+                {
+                  num: '03',
+                  q: 'Will it change how I cook?',
+                  a: 'Nope! It provides clear step-by-step instructions, prep times, and difficulty ratings so you can use exact measurements without stress or last-minute grocery runs.'
+                },
+                {
+                  num: '04',
+                  q: 'What about basic pantry staples?',
+                  a: 'Basic kitchen staples like olive oil, salt, pepper, and water are assumed to be in your pantry. We focus on finding recipes for your fresh vegetables, meats, and dairy.'
+                }
+              ].map((item, idx) => (
+                <div key={item.num} className="faq-item reveal" style={{ transitionDelay: `${idx * 0.1}s` }}>
+                  <span className="faq-num font-mono">{item.num}</span>
+                  <h3 className="faq-question font-display">{item.q}</h3>
+                  <p className="faq-answer font-mono">{item.a}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* ── ARTICLES & GUIDES ROW ── */}
+        <section className="guides-section">
+          <div className="guides-grid">
+            {[
+              { title: 'ZERO WASTE COOKING 101', desc: 'Everything you need to know about extending fresh produce lifespan.' },
+              { title: 'SEASONAL VEGETABLES GUIDE', desc: 'Discover which ingredients bring maximum flavor this season.' },
+              { title: 'CHEF TRICKS & TIPS', desc: 'Simple kitchen techniques to sear, roast, and drizzle like a pro.' },
+              { title: 'THE SCIENCE OF FLAVOR', desc: 'Understanding why certain ingredient combinations work so well together.' }
+            ].map((g, i) => (
+              <div key={i} className="guide-card reveal" style={{ transitionDelay: `${i * 0.08}s` }}>
+                <h4 className="guide-title font-mono">{g.title}</h4>
+                <p className="guide-desc font-mono">{g.desc}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* ── DISHES GALLERY CAROUSEL ── */}
+        <section className="gallery-section">
+          <div className="gallery-track">
+            {[
+              { src: 'https://images.unsplash.com/photo-1540420773420-3366772f4999?w=400&h=400&fit=crop', alt: 'Fresh salad' },
+              { src: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400&h=400&fit=crop', alt: 'Healthy bowl' },
+              { src: 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=400&h=400&fit=crop', alt: 'Fresh pizza' },
+              { src: 'https://images.unsplash.com/photo-1565958011703-44f9829ba187?w=400&h=400&fit=crop', alt: 'Delicious cake' },
+              { src: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=400&h=400&fit=crop', alt: 'Veggie bowl' },
+              { src: 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=400&h=400&fit=crop', alt: 'Grilled feast' },
+            ].map((img, idx) => (
+              <div key={idx} className="gallery-item">
+                <Image
+                  src={img.src}
+                  alt={img.alt}
+                  width={300}
+                  height={300}
+                  className="gallery-img"
+                />
+              </div>
+            ))}
+          </div>
+        </section>
       </main>
 
-      <style jsx>{`
-        .page { min-height: 100vh; display: flex; flex-direction: column; }
+      {/* ── FOOTER ── */}
+      <footer className="footer-dark">
+        <div className="footer-inner">
+          <div className="footer-top">
+            {/* Newsletter */}
+            <div className="footer-newsletter">
+              <p className="newsletter-title font-display">Add yourself to Foodie&apos;s Guest List.</p>
+              <p className="newsletter-sub font-mono">
+                You&apos;ll also receive curated recipes, kitchen tips around the world, and ideas on how to cook waste-free.
+              </p>
+              
+              {subscribed ? (
+                <div className="subscribed-msg font-mono">✓ Thank you for joining our Guest List!</div>
+              ) : (
+                <form className="newsletter-form" onSubmit={(e) => { e.preventDefault(); if (emailInput) setSubscribed(true); }}>
+                  <input
+                    type="email"
+                    required
+                    placeholder="Email address"
+                    value={emailInput}
+                    onChange={(e) => setEmailInput(e.target.value)}
+                    className="newsletter-input font-mono"
+                  />
+                  <button type="submit" className="newsletter-btn font-mono">SUBSCRIBE</button>
+                </form>
+              )}
+            </div>
 
-        /* ── Header ── */
+            {/* Links Columns */}
+            <div className="footer-links-grid font-mono">
+              <div className="footer-col">
+                <span className="col-title">SITE</span>
+                <a href="#">Home</a>
+                <a href="#how">How it Works</a>
+                <a href="#how">Recipe Finder</a>
+              </div>
+              <div className="footer-col">
+                <span className="col-title">SUPPORT</span>
+                <a href="#">FAQ & Help</a>
+                <a href="#">Terms of Service</a>
+                <a href="#">Privacy Policy</a>
+              </div>
+              <div className="footer-col">
+                <span className="col-title">CONTACT</span>
+                <a href="https://github.com/LEI-123280" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+                <a href="https://www.linkedin.com/in/rodrigo-santos-35b72a2a6" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+              </div>
+            </div>
+          </div>
+
+          <div className="footer-bottom font-mono">
+            <span>© 2026 FOODIE RECIPE FINDER</span>
+          </div>
+        </div>
+      </footer>
+
+      <style jsx global>{`
+        .page { min-height: 100vh; background: #141414; color: #F5F0E8; width: 100%; overflow-x: hidden; }
+
+        /* Navbar: Floating Transparent -> Dark Charcoal Glass Blur on Scroll */
         .header {
           position: fixed;
           top: 0; left: 0; right: 0;
           z-index: 100;
           background: transparent;
-          transition: background 0.4s ease, border-color 0.4s ease, backdrop-filter 0.4s ease;
-          border-bottom: 1px solid transparent;
+          color: #F5F0E8;
+          transition: background 0.35s ease, color 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+          border-bottom: 1px solid rgba(255,255,255,0.1);
         }
         .header--scrolled {
-          background: rgba(20,20,20,0.85);
-          backdrop-filter: blur(16px);
-          -webkit-backdrop-filter: blur(16px);
-          border-bottom-color: var(--border);
+          background: rgba(20,20,20,0.92);
+          backdrop-filter: blur(12px);
+          color: #F5F0E8;
+          border-bottom: 1px solid #2A2A2A;
+          box-shadow: 0 4px 20px rgba(0,0,0,0.6);
         }
         .header__inner {
-          max-width: 1100px;
+          max-width: 1360px;
           margin: 0 auto;
-          padding: 18px 24px;
+          padding: 18px 36px;
           display: flex;
           align-items: center;
           justify-content: space-between;
+          position: relative;
         }
-        .header__logo {
-          font-family: var(--font-display, serif);
-          font-size: 1.75rem;
+        .header__left {
+          font-size: 0.78rem;
           font-weight: 700;
+          letter-spacing: 0.12em;
+          color: inherit;
+          cursor: pointer;
+        }
+        
+        /* Perfectly Centered Brand Logo */
+        .header__brand {
+          position: absolute;
+          left: 50%;
+          transform: translateX(-50%);
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          line-height: 1;
+        }
+        .brand-title {
+          font-family: var(--font-display, serif);
+          font-size: 1.9rem;
+          font-weight: 800;
           font-style: italic;
-          color: var(--accent);
+          color: #D4943A;
           letter-spacing: -0.04em;
         }
-        .header__nav { display: flex; align-items: center; gap: 24px; }
-        .header__nav-link {
-          font-size: 0.85rem;
-          color: rgba(245,240,232,0.7);
-          text-decoration: none;
-          font-weight: 500;
-          transition: color 0.2s;
-          letter-spacing: 0.01em;
+        .brand-sub {
+          font-size: 0.6rem;
+          font-weight: 700;
+          letter-spacing: 0.18em;
+          opacity: 0.75;
+          margin-top: 2px;
+          color: #9A9080;
         }
-        .header__nav-link:hover { color: var(--accent); }
-
-        .header__nav-btn {
+        .header__right { display: flex; align-items: center; gap: 24px; }
+        .nav-btn {
           background: none;
           border: none;
-          font-size: 0.85rem;
-          color: rgba(245,240,232,0.7);
-          font-family: var(--font-body, sans-serif);
-          font-weight: 500;
-          cursor: pointer;
-          display: flex;
-          align-items: center;
-          gap: 6px;
-          padding: 0;
-          transition: color 0.2s;
-        }
-        .header__nav-btn:hover { 
-          color: var(--accent); 
-        }
-        .nav-badge {
-          background: var(--accent-dim);
-          color: var(--accent);
-          padding: 2px 7px;
-          border-radius: 99px;
-          font-size: 0.7rem;
+          font-size: 0.78rem;
           font-weight: 700;
-        }
-
-        /* ── Hero ── */
-        .hero {
-          position: relative;
-          min-height: 100vh;
+          letter-spacing: 0.08em;
+          color: inherit;
+          cursor: pointer;
+          transition: color 0.15s;
           display: flex;
           align-items: center;
-          justify-content: center;
-          text-align: center;
+          gap: 4px;
+        }
+        .nav-btn:hover { color: #D4943A; }
+        .badge-count { color: #D4943A; }
+
+        /* Full-Bleed Edge-to-Edge Hero Video Section */
+        .hero-section {
+          width: 100vw;
+          position: relative;
+          left: 50%; right: 50%;
+          margin-left: -50vw; margin-right: -50vw;
+          padding: 0;
           overflow: hidden;
         }
-        .hero__video-container {
+        .hero-banner {
+          position: relative;
+          width: 100%;
+          height: 88vh;
+          min-height: 560px;
+          display: flex;
+          align-items: flex-end;
+          padding: 0 48px 48px;
+        }
+        .hero-video-wrap {
           position: absolute;
           inset: 0;
           z-index: 0;
+          overflow: hidden;
         }
-        .hero__video {
+        .hero-video {
           position: absolute;
           inset: 0;
           width: 100%;
@@ -373,87 +533,143 @@ export default function Home() {
           opacity: 0;
           transition: opacity 1.5s ease;
         }
-        .hero__video--active { opacity: 1; }
-        .hero__overlay {
+        .hero-video--active { opacity: 1; }
+        .hero-overlay {
           position: absolute;
           inset: 0;
           background: linear-gradient(
-            to bottom,
-            rgba(0,0,0,0.45) 0%,
-            rgba(0,0,0,0.55) 50%,
-            rgba(20,20,20,0.9) 100%
+            to top,
+            rgba(20,20,20,0.9) 0%,
+            rgba(20,20,20,0.4) 50%,
+            rgba(20,20,20,0.5) 100%
           );
         }
-        .hero__inner {
+        .hero-content {
           position: relative;
-          z-index: 1;
-          max-width: 700px;
-          padding: 0 24px;
+          z-index: 2;
+          width: 100%;
+          max-width: 1360px;
+          margin: 0 auto;
         }
-        .hero__eyebrow {
-          display: inline-flex;
-          align-items: center;
-          gap: 8px;
-          padding: 6px 16px;
-          background: rgba(212,148,58,0.15);
-          border: 1px solid rgba(212,148,58,0.25);
-          border-radius: 99px;
-          font-size: 0.75rem;
-          font-weight: 600;
-          color: var(--accent);
-          margin-bottom: 24px;
-          letter-spacing: 0.08em;
-          text-transform: uppercase;
+        .hero-bottom-bar {
+          display: flex;
+          align-items: flex-end;
+          justify-content: space-between;
+          gap: 32px;
+          width: 100%;
         }
-        .hero__eyebrow-dot {
-          width: 6px; height: 6px;
-          background: var(--accent);
-          border-radius: 50%;
-          animation: pulse 2s infinite;
-        }
-        .hero__title {
-          font-family: var(--font-display, serif);
-          font-size: clamp(2.8rem, 7vw, 4.5rem);
+        .hero-heading {
+          font-size: clamp(2.2rem, 5.5vw, 4.2rem);
           font-weight: 700;
-          color: var(--text);
-          line-height: 1.08;
+          color: #F5F0E8;
+          line-height: 1.05;
           letter-spacing: -0.02em;
-          margin-bottom: 20px;
+          max-width: 860px;
+          text-shadow: 0 2px 12px rgba(0,0,0,0.6);
         }
-        .hero__title em {
-          font-style: italic;
-          color: var(--accent);
-          font-weight: 400;
+        .hero-cta-btn {
+          flex-shrink: 0;
+          padding: 14px 28px;
+          background: #2A4A1E;
+          color: #FFFFFF;
+          border: 1px solid #4A6246;
+          border-radius: 4px;
+          font-size: 0.78rem;
+          font-weight: 700;
+          letter-spacing: 0.1em;
+          text-decoration: none;
+          cursor: pointer;
+          transition: transform 0.2s, background 0.2s;
+          box-shadow: 0 4px 16px rgba(42,74,30,0.3);
+          margin-bottom: 8px;
         }
-        .hero__subtitle {
-          font-size: 1.05rem;
-          color: rgba(245,240,232,0.65);
-          line-height: 1.7;
-          margin-bottom: 44px;
+        .hero-cta-btn:hover {
+          background: #3A523D;
+          transform: translateY(-2px);
         }
-        .hero__input { text-align: left; }
 
-        /* ── Results ── */
-        .results {
-          flex: 1;
-          padding: 8px 24px 64px;
-          position: relative;
-          z-index: 1;
+        /* Search Section */
+        .search-section {
+          padding: 72px 24px 32px;
+          max-width: 960px;
+          margin: 0 auto;
         }
-        .results__inner { max-width: 1100px; margin: 0 auto; }
+        .search-inner {
+          display: flex;
+          flex-direction: column;
+          gap: 16px;
+        }
+        .search-eyebrow {
+          font-size: 0.75rem;
+          font-weight: 700;
+          letter-spacing: 0.12em;
+          color: #D4943A;
+        }
+        .search-title {
+          font-size: clamp(1.8rem, 3.5vw, 2.5rem);
+          font-weight: 700;
+          color: #F5F0E8;
+          line-height: 1.2;
+          margin-bottom: 8px;
+        }
+
+        /* Statement Section (Fades Out on Search) */
+        .statement-section {
+          padding: 64px 24px 40px;
+          text-align: center;
+          max-width: 920px;
+          margin: 0 auto;
+          opacity: 1;
+          max-height: 400px;
+          transition: opacity 0.4s ease, max-height 0.4s ease, padding 0.4s ease;
+          overflow: hidden;
+        }
+        .statement-section--hidden {
+          opacity: 0;
+          max-height: 0px;
+          padding: 0 24px;
+          pointer-events: none;
+        }
+        .statement-heading {
+          font-size: clamp(2rem, 4vw, 3rem);
+          font-weight: 600;
+          color: #F5F0E8;
+          line-height: 1.2;
+          margin-bottom: 16px;
+        }
+        .statement-sub {
+          font-size: 0.88rem;
+          color: #9A9080;
+          line-height: 1.7;
+          max-width: 640px;
+          margin: 0 auto;
+        }
+
+        /* Results Section */
+        .results-section {
+          padding: 24px 24px 80px;
+          max-width: 1280px;
+          margin: 0 auto;
+        }
+        .section-title {
+          font-size: 2rem;
+          font-weight: 700;
+          color: #F5F0E8;
+          margin-bottom: 24px;
+        }
         .recipe-grid {
           display: grid;
-          grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-          gap: 24px;
-          margin-top: 8px;
+          grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+          gap: 28px;
+          margin-top: 16px;
         }
         .loading-state {
           grid-column: 1 / -1;
           text-align: center;
           padding: 60px 20px;
-          font-size: 1.1rem;
-          color: var(--text-muted);
-          font-family: var(--font-body, sans-serif);
+          font-size: 0.9rem;
+          color: #9A9080;
+          letter-spacing: 0.08em;
           display: flex;
           flex-direction: column;
           align-items: center;
@@ -461,86 +677,254 @@ export default function Home() {
         }
         .loading-spinner {
           font-size: 2.5rem;
-          animation: bounce 1.5s infinite var(--ease-spring);
-        }
-        @keyframes bounce {
-          0%, 100% { transform: translateY(0); }
-          50% { transform: translateY(-10px); }
+          animation: bounceSlow 1.5s infinite cubic-bezier(0.34, 1.56, 0.64, 1);
         }
 
-        /* ── How it works ── */
-        .how-it-works {
-          padding: 80px 24px;
-          border-top: 1px solid var(--border);
-          position: relative; z-index: 1;
+        /* Feature FAQ Section */
+        .feature-faq-section {
+          padding: 96px 24px;
+          background: #141414;
+          border-top: 1px solid #2A2A2A;
         }
-        .how-it-works__inner {
-          max-width: 960px;
+        .feature-faq-inner {
+          max-width: 1280px;
           margin: 0 auto;
-          text-align: center;
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 64px;
+          align-items: start;
         }
-        .how-it-works__title {
-          font-family: var(--font-display, serif);
+        .feature-sticky-col {
+          position: sticky;
+          top: 100px;
+        }
+        .sticky-media-card {
+          position: relative;
+          border-radius: 20px;
+          overflow: hidden;
+          height: 560px;
+          box-shadow: 0 16px 40px rgba(0,0,0,0.7);
+          border: 1px solid #2A2A2A;
+        }
+        .sticky-video {
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+        }
+        .sticky-media-overlay {
+          position: absolute;
+          inset: 0;
+          background: linear-gradient(to top, rgba(12,12,12,0.85) 0%, transparent 60%);
+        }
+        .sticky-media-caption {
+          position: absolute;
+          bottom: 28px;
+          left: 28px;
+          right: 28px;
           font-size: 2rem;
           font-weight: 700;
-          color: var(--text);
-          margin-bottom: 48px;
-          letter-spacing: -0.02em;
+          color: #F5F0E8;
+          line-height: 1.2;
         }
-        .steps {
-          display: grid;
-          grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-          gap: 24px;
-        }
-        .step {
+        .feature-list-col {
           display: flex;
           flex-direction: column;
-          align-items: center;
-          gap: 12px;
-          padding: 32px 24px;
-          background: var(--bg-raised);
-          border-radius: var(--radius-lg);
-          border: 1px solid var(--border);
-          transition: border-color 0.3s, box-shadow 0.3s, transform 0.3s var(--ease-spring);
-          cursor: default;
+          gap: 48px;
         }
-        .step:hover {
-          border-color: var(--border-light);
-          box-shadow: var(--shadow-glow);
-          transform: translateY(-4px);
+        .faq-item {
+          border-bottom: 1px solid #2A2A2A;
+          padding-bottom: 32px;
         }
-        .step:hover .step__icon {
-          transform: scale(1.15);
-          transition: transform 0.3s var(--ease-spring);
-        }
-        .step__icon { font-size: 2.2rem; }
-        .step__num {
-          font-family: var(--font-display, serif);
-          font-size: 0.85rem;
+        .faq-num {
+          font-size: 1.8rem;
+          color: #D4943A;
           font-weight: 700;
-          color: var(--accent);
-          letter-spacing: 0.05em;
+          display: block;
+          margin-bottom: 8px;
         }
-        .step__title {
-          font-family: var(--font-display, serif);
-          font-size: 1.05rem;
+        .faq-question {
+          font-size: 1.8rem;
           font-weight: 600;
-          color: var(--text);
+          color: #F5F0E8;
+          margin-bottom: 16px;
         }
-        .step__desc {
+        .faq-answer {
           font-size: 0.85rem;
-          color: var(--text-muted);
-          text-align: center;
+          color: #9A9080;
+          line-height: 1.7;
+        }
+
+        /* Guides Section */
+        .guides-section {
+          border-top: 1px solid #2A2A2A;
+          padding: 48px 24px;
+          max-width: 1280px;
+          margin: 0 auto;
+        }
+        .guides-grid {
+          display: grid;
+          grid-template-columns: repeat(4, 1fr);
+          gap: 24px;
+        }
+        .guide-card {
+          padding: 24px;
+          border-right: 1px solid #2A2A2A;
+        }
+        .guide-card:last-child { border-right: none; }
+        .guide-title {
+          font-size: 0.82rem;
+          font-weight: 700;
+          letter-spacing: 0.08em;
+          color: #D4943A;
+          margin-bottom: 10px;
+        }
+        .guide-desc {
+          font-size: 0.78rem;
+          color: #9A9080;
           line-height: 1.6;
         }
 
-        /* ── Responsive ── */
+        /* Gallery Track */
+        .gallery-section {
+          overflow: hidden;
+          padding: 20px 0 60px;
+        }
+        .gallery-track {
+          display: flex;
+          gap: 16px;
+          overflow-x: auto;
+          padding: 0 24px;
+          scrollbar-width: none;
+        }
+        .gallery-track::-webkit-scrollbar { display: none; }
+        .gallery-item {
+          flex-shrink: 0;
+          width: 240px;
+          height: 240px;
+          border-radius: 12px;
+          overflow: hidden;
+          border: 1px solid #2A2A2A;
+        }
+        .gallery-img {
+          width: 100% !important;
+          height: 100% !important;
+          object-fit: cover;
+          transition: transform 0.4s ease;
+        }
+        .gallery-item:hover .gallery-img { transform: scale(1.06); }
+
+        /* Dark Footer */
+        .footer-dark {
+          background: #0C0C0C;
+          color: #F5F0E8;
+          padding: 80px 24px 40px;
+          border-top: 1px solid #2A2A2A;
+        }
+        .footer-inner {
+          max-width: 1280px;
+          margin: 0 auto;
+        }
+        .footer-top {
+          display: grid;
+          grid-template-columns: 1.2fr 1fr;
+          gap: 60px;
+          margin-bottom: 80px;
+        }
+        .newsletter-title {
+          font-size: 1.8rem;
+          font-weight: 600;
+          margin-bottom: 12px;
+          color: #F5F0E8;
+        }
+        .newsletter-sub {
+          font-size: 0.8rem;
+          color: #9A9080;
+          line-height: 1.6;
+          margin-bottom: 24px;
+          max-width: 480px;
+        }
+        .newsletter-form {
+          display: flex;
+          max-width: 460px;
+          border: 1px solid #3A3A3A;
+          border-radius: 6px;
+          overflow: hidden;
+          background: #1E1E1E;
+        }
+        .newsletter-input {
+          flex: 1;
+          background: transparent;
+          border: none;
+          padding: 14px 18px;
+          color: #F5F0E8;
+          font-size: 0.85rem;
+          outline: none;
+        }
+        .newsletter-input::placeholder { color: #666666; }
+        .newsletter-btn {
+          padding: 14px 24px;
+          background: #2A4A1E;
+          color: #FFFFFF;
+          border: none;
+          font-weight: 700;
+          font-size: 0.78rem;
+          letter-spacing: 0.08em;
+          cursor: pointer;
+          transition: background 0.15s;
+        }
+        .newsletter-btn:hover { background: #3A523D; }
+        .subscribed-msg {
+          color: #D4943A;
+          font-size: 0.85rem;
+          font-weight: 700;
+        }
+        .footer-links-grid {
+          display: grid;
+          grid-template-columns: repeat(3, 1fr);
+          gap: 40px;
+        }
+        .footer-col {
+          display: flex;
+          flex-direction: column;
+          gap: 12px;
+          font-size: 0.78rem;
+        }
+        .col-title {
+          color: #F5F0E8;
+          font-weight: 700;
+          letter-spacing: 0.1em;
+          margin-bottom: 4px;
+        }
+        .footer-col a {
+          color: #9A9080;
+          text-decoration: none;
+          transition: color 0.15s;
+        }
+        .footer-col a:hover { color: #D4943A; }
+        .footer-bottom {
+          display: flex;
+          justify-content: space-between;
+          border-top: 1px solid #2A2A2A;
+          padding-top: 32px;
+          font-size: 0.75rem;
+          color: #666666;
+          letter-spacing: 0.08em;
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+          .hero-bottom-bar { flex-direction: column; align-items: flex-start; gap: 20px; }
+          .feature-faq-inner { grid-template-columns: 1fr; }
+          .feature-sticky-col { position: relative; top: 0; }
+          .sticky-media-card { height: 360px; }
+          .guides-grid { grid-template-columns: 1fr 1fr; }
+          .footer-top { grid-template-columns: 1fr; }
+        }
         @media (max-width: 600px) {
-          .header__nav { display: none; }
-          .hero { min-height: 100svh; }
-          .hero__title { font-size: clamp(2rem, 8vw, 3rem); }
-          .recipe-grid { grid-template-columns: 1fr; }
-          .steps { grid-template-columns: 1fr; }
+          .header__inner { padding: 14px 18px; }
+          .hero-banner { height: 75vh; min-height: 440px; padding: 0 20px 32px; }
+          .guides-grid { grid-template-columns: 1fr; }
+          .guide-card { border-right: none; border-bottom: 1px solid #2A2A2A; }
         }
       `}</style>
     </div>
