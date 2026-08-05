@@ -55,10 +55,6 @@ export default function IngredientInput({ ingredients, onChange }: IngredientInp
     }
   }
 
-  const unusedSuggestions = SUGGESTED_INGREDIENTS.filter(
-    (s) => !ingredients.includes(s)
-  ).slice(0, 8)
-
   return (
     <div className="ingredient-input-wrapper">
       <div
@@ -91,7 +87,7 @@ export default function IngredientInput({ ingredients, onChange }: IngredientInp
           onKeyDown={handleKeyDown}
           placeholder={
             ingredients.length === 0
-              ? 'What\'s in your fridge? Ex: carrot, garlic…'
+              ? 'What do you have in your fridge? e.g. carrot, garlic…'
               : 'Add more…'
           }
           aria-label="Add ingredient"
@@ -120,11 +116,9 @@ export default function IngredientInput({ ingredients, onChange }: IngredientInp
         </div>
       )}
 
-      {/* We removed the length === 0 condition so it always appears */}
       <div className="quick-add">
         <span className="quick-add__label">Quick suggestions:</span>
         <div className="quick-add__chips">
-          {/* We use the complete list (or the first 8) instead of just the "unused" ones */}
           {SUGGESTED_INGREDIENTS.slice(0, 8).map((s) => {
             const isActive = ingredients.includes(s);
             return (
@@ -152,7 +146,7 @@ export default function IngredientInput({ ingredients, onChange }: IngredientInp
           align-items: center;
           gap: 8px;
           padding: 12px 16px;
-          background: var(--white);
+          background: var(--bg-subtle);
           border: 2px solid var(--border);
           border-radius: var(--radius-xl);
           cursor: text;
@@ -160,7 +154,7 @@ export default function IngredientInput({ ingredients, onChange }: IngredientInp
           transition: border-color 0.2s, box-shadow 0.2s;
           box-shadow: var(--shadow-sm);
         }
-          .quick-add__chip--active {
+        .quick-add__chip--active {
           background: var(--green-light) !important;
           border-color: var(--green-mid) !important;
           color: var(--green-mid) !important;
@@ -168,8 +162,8 @@ export default function IngredientInput({ ingredients, onChange }: IngredientInp
           cursor: default;
         }
         .ingredient-box:focus-within {
-          border-color: var(--green-mid);
-          box-shadow: 0 0 0 4px rgba(61,107,44,0.10), var(--shadow-sm);
+          border-color: var(--accent);
+          box-shadow: 0 0 0 4px rgba(212,148,58,0.15);
         }
         .ingredient-box__icon {
           font-size: 1.25rem;
@@ -180,8 +174,8 @@ export default function IngredientInput({ ingredients, onChange }: IngredientInp
           align-items: center;
           gap: 5px;
           padding: 4px 10px 4px 12px;
-          background: var(--green-light);
-          color: var(--green);
+          background: var(--accent-dim);
+          color: var(--accent);
           border-radius: 99px;
           font-size: 0.875rem;
           font-weight: 500;
@@ -195,19 +189,19 @@ export default function IngredientInput({ ingredients, onChange }: IngredientInp
           justify-content: center;
           width: 18px;
           height: 18px;
-          background: rgba(42,74,30,0.15);
+          background: rgba(212,148,58,0.2);
           border: none;
           border-radius: 50%;
           cursor: pointer;
           font-size: 1rem;
           line-height: 1;
-          color: var(--green);
+          color: var(--accent);
           padding: 0;
           transition: background 0.15s;
         }
         .ingredient-tag__remove:hover {
-          background: rgba(197,87,42,0.25);
-          color: var(--terra);
+          background: rgba(212,148,58,0.4);
+          color: var(--accent);
         }
         .ingredient-box__input {
           flex: 1;
@@ -217,17 +211,17 @@ export default function IngredientInput({ ingredients, onChange }: IngredientInp
           background: transparent;
           font-family: var(--font-body, sans-serif);
           font-size: 0.9375rem;
-          color: var(--green);
+          color: var(--text);
         }
         .ingredient-box__input::placeholder {
-          color: var(--brown-light);
+          color: var(--text-muted);
         }
         .ingredient-box__search-btn {
           margin-left: auto;
           flex-shrink: 0;
           padding: 7px 18px;
-          background: var(--green);
-          color: var(--white);
+          background: var(--accent);
+          color: #141414;
           border: none;
           border-radius: 99px;
           font-family: var(--font-body, sans-serif);
@@ -238,7 +232,7 @@ export default function IngredientInput({ ingredients, onChange }: IngredientInp
           white-space: nowrap;
         }
         .ingredient-box__search-btn:hover {
-          background: var(--green-mid);
+          background: var(--accent-hover);
           transform: scale(1.03);
         }
         .suggestions-dropdown {
@@ -246,8 +240,8 @@ export default function IngredientInput({ ingredients, onChange }: IngredientInp
           top: calc(100% + 6px);
           left: 0;
           right: 0;
-          background: var(--white);
-          border: 1.5px solid var(--border);
+          background: var(--bg-raised);
+          border: 1.5px solid var(--border-light);
           border-radius: var(--radius-md);
           box-shadow: var(--shadow-md);
           overflow: hidden;
@@ -265,18 +259,18 @@ export default function IngredientInput({ ingredients, onChange }: IngredientInp
           text-align: left;
           font-family: var(--font-body, sans-serif);
           font-size: 0.9rem;
-          color: var(--green);
+          color: var(--text);
           cursor: pointer;
           transition: background 0.12s;
         }
         .suggestions-dropdown__item:hover {
-          background: var(--green-light);
+          background: var(--accent-dim);
         }
         .suggestions-dropdown__bullet {
           width: 20px;
           height: 20px;
-          background: var(--green-light);
-          color: var(--green-mid);
+          background: var(--accent-dim);
+          color: var(--accent);
           border-radius: 50%;
           display: inline-flex;
           align-items: center;
@@ -294,7 +288,7 @@ export default function IngredientInput({ ingredients, onChange }: IngredientInp
         }
         .quick-add__label {
           font-size: 0.8rem;
-          color: var(--brown);
+          color: var(--text-muted);
           font-weight: 500;
           white-space: nowrap;
         }
@@ -305,19 +299,19 @@ export default function IngredientInput({ ingredients, onChange }: IngredientInp
         }
         .quick-add__chip {
           padding: 4px 12px;
-          background: var(--cream-dark);
+          background: var(--bg-subtle);
           border: 1.5px solid var(--border);
           border-radius: 99px;
           font-family: var(--font-body, sans-serif);
           font-size: 0.8rem;
-          color: var(--brown);
+          color: var(--text-muted);
           cursor: pointer;
           transition: all 0.15s;
         }
         .quick-add__chip:hover {
-          background: var(--green-light);
-          border-color: var(--green-mid);
-          color: var(--green);
+          background: var(--accent-dim);
+          border-color: var(--accent);
+          color: var(--accent);
         }
       `}</style>
     </div>

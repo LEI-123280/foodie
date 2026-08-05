@@ -2,7 +2,6 @@
 
 import Image from 'next/image'
 import { useFavorites } from '../hooks/useFavorites'
-
 import { Recipe } from '../lib/mockData'
 
 interface RecipeCardProps {
@@ -24,9 +23,9 @@ function StarRating({ value }: { value: number }) {
       <style jsx>{`
         .star-rating { display: flex; align-items: center; gap: 1px; }
         .star { font-size: 0.8rem; line-height: 1; }
-        .star--filled { color: var(--terra); }
-        .star--empty  { color: var(--border); }
-        .star-label   { margin-left: 5px; font-size: 0.7rem; color: var(--brown); font-weight: 500; }
+        .star--filled { color: var(--accent); }
+        .star--empty  { color: var(--border-light); }
+        .star-label   { margin-left: 5px; font-size: 0.7rem; color: var(--text-muted); font-weight: 500; }
       `}</style>
     </div>
   )
@@ -67,10 +66,10 @@ export default function RecipeCard({ recipe, style, onClick }: RecipeCardProps) 
         )}
 
         {recipe.isCreative && (
-          <span className="badge badge--creative">✨ Creative</span>
+          <span className="badge badge--creative">✨ Creative Chef</span>
         )}
         <span className={`badge badge--missing${hasAll ? ' badge--complete' : ''}`}>
-          {hasAll ? '✓ You have it all!' : `Missing ${missingCount}`}
+          {hasAll ? '✓ Have everything!' : `${missingCount} missing`}
         </span>
       </div>
 
@@ -126,26 +125,34 @@ export default function RecipeCard({ recipe, style, onClick }: RecipeCardProps) 
       <style jsx>{`
         .recipe-card {
           position: relative;
-          background: var(--white);
+          background: var(--bg-raised);
           border-radius: var(--radius-lg);
           overflow: hidden;
           box-shadow: var(--shadow-card);
           border: 1.5px solid var(--border);
-          transition: transform 0.25s var(--ease-spring), box-shadow 0.25s;
+          transition: transform 0.25s var(--ease-spring), box-shadow 0.25s, border-color 0.25s;
           cursor: pointer;
           display: flex;
           flex-direction: column;
         }
         .recipe-card:hover {
           transform: translateY(-4px);
-          box-shadow: var(--shadow-lg);
+          border-color: var(--border-light);
+          box-shadow: var(--shadow-glow);
         }
         .recipe-card__image-wrap {
           position: relative;
-          height: 200px;
+          height: 260px;
           overflow: hidden;
-          background: var(--cream-dark);
+          background: var(--bg-subtle);
           flex-shrink: 0;
+        }
+        .recipe-card__image-wrap::after {
+          content: '';
+          position: absolute;
+          inset: 0;
+          background: linear-gradient(to top, rgba(0,0,0,0.7) 0%, transparent 60%);
+          pointer-events: none;
         }
         .recipe-card__image {
           width: 100% !important;
@@ -156,7 +163,6 @@ export default function RecipeCard({ recipe, style, onClick }: RecipeCardProps) 
           transform: scale(1.04);
         }
 
-        /* ── Heart button ── */
         .heart-btn {
           position: absolute;
           top: 10px;
@@ -165,7 +171,7 @@ export default function RecipeCard({ recipe, style, onClick }: RecipeCardProps) 
           height: 34px;
           border-radius: 50%;
           border: none;
-          background: rgba(255,255,255,0.88);
+          background: rgba(0,0,0,0.5);
           backdrop-filter: blur(6px);
           display: flex;
           align-items: center;
@@ -173,7 +179,6 @@ export default function RecipeCard({ recipe, style, onClick }: RecipeCardProps) 
           cursor: pointer;
           z-index: 10;
           transition: transform 0.2s var(--ease-spring), background 0.15s;
-          /* Starts invisible, fades in on card hover */
           opacity: 0;
           transform: scale(0.85);
         }
@@ -181,15 +186,14 @@ export default function RecipeCard({ recipe, style, onClick }: RecipeCardProps) 
           opacity: 1;
           transform: scale(1);
         }
-        /* Once favorited, always visible */
         .heart-btn--active {
           opacity: 1 !important;
           transform: scale(1) !important;
-          background: rgba(255,255,255,0.95);
+          background: rgba(0,0,0,0.7) !important;
         }
         .heart-btn:hover {
           transform: scale(1.15) !important;
-          background: white;
+          background: rgba(0,0,0,0.8);
         }
         .heart-btn:active {
           transform: scale(0.92) !important;
@@ -203,20 +207,21 @@ export default function RecipeCard({ recipe, style, onClick }: RecipeCardProps) 
           font-weight: 600;
           font-family: var(--font-body, sans-serif);
           backdrop-filter: blur(8px);
+          z-index: 1;
         }
         .badge--missing {
           bottom: 10px;
           right: 10px;
-          background: rgba(197,87,42,0.9);
+          background: rgba(212,148,58,0.85);
           color: white;
         }
-        .badge--complete { background: rgba(42,74,30,0.9); }
+        .badge--complete { background: rgba(44,62,46,0.85); }
         .badge--creative {
           top: 10px;
           left: 10px;
-          background: rgba(255,255,255,0.92);
-          color: var(--terra);
-          border: 1px solid rgba(197,87,42,0.2);
+          background: rgba(0,0,0,0.7);
+          color: var(--accent);
+          border: 1px solid rgba(212,148,58,0.3);
         }
         .recipe-card__body {
           padding: 16px;
@@ -229,16 +234,16 @@ export default function RecipeCard({ recipe, style, onClick }: RecipeCardProps) 
           font-family: var(--font-display, serif);
           font-size: 1.05rem;
           font-weight: 600;
-          color: var(--green);
+          color: var(--text);
           line-height: 1.3;
         }
         .recipe-card__tags { display: flex; gap: 5px; flex-wrap: wrap; }
         .recipe-tag {
           padding: 2px 9px;
-          background: var(--cream-dark);
+          background: var(--accent-dim);
           border-radius: 99px;
           font-size: 0.7rem;
-          color: var(--brown);
+          color: var(--accent);
           font-weight: 500;
           text-transform: capitalize;
         }
@@ -249,21 +254,22 @@ export default function RecipeCard({ recipe, style, onClick }: RecipeCardProps) 
           align-items: center;
           gap: 4px;
           font-size: 0.8rem;
-          color: var(--brown);
+          color: var(--text-muted);
         }
         .recipe-card__divider { height: 1px; background: var(--border); }
         .recipe-card__footer { display: flex; flex-direction: column; gap: 7px; }
-        .missing-list { font-size: 0.75rem; color: var(--brown); }
-        .missing-list__label { font-weight: 600; color: var(--terra); }
+        .missing-list { font-size: 0.75rem; color: var(--text-muted); }
+        .missing-list__label { font-weight: 600; color: var(--accent); }
         .missing-list__item {
           text-decoration: underline;
           text-decoration-style: dotted;
-          color: var(--terra);
+          text-decoration-color: var(--accent);
+          color: var(--accent);
         }
         .recipe-card__cta {
           position: absolute;
           inset: 0;
-          background: rgba(42,74,30,0.07);
+          background: rgba(0,0,0,0.5);
           display: flex;
           align-items: center;
           justify-content: center;
@@ -271,6 +277,7 @@ export default function RecipeCard({ recipe, style, onClick }: RecipeCardProps) 
           transform: translateY(4px);
           transition: opacity 0.2s, transform 0.2s;
           pointer-events: none;
+          z-index: 2;
         }
         .recipe-card:hover .recipe-card__cta {
           opacity: 1;
@@ -279,8 +286,8 @@ export default function RecipeCard({ recipe, style, onClick }: RecipeCardProps) 
         }
         .recipe-card__btn {
           padding: 10px 24px;
-          background: var(--green);
-          color: white;
+          background: var(--accent);
+          color: #141414;
           border: none;
           border-radius: 99px;
           font-family: var(--font-body, sans-serif);
@@ -292,21 +299,20 @@ export default function RecipeCard({ recipe, style, onClick }: RecipeCardProps) 
           transition: transform 0.2s var(--ease-spring), background 0.15s;
         }
         .recipe-card:hover .recipe-card__btn { transform: translateY(0); }
-        .recipe-card__btn:hover { background: var(--green-mid); }
+        .recipe-card__btn:hover { background: var(--accent-hover); }
       `}</style>
     </article>
   )
 }
 
-// ── Inline SVG heart to avoid external icon library dependency
 function HeartIcon({ filled }: { filled: boolean }) {
   return (
     <svg
       width="16"
       height="16"
       viewBox="0 0 24 24"
-      fill={filled ? '#c5572a' : 'none'}
-      stroke={filled ? '#c5572a' : '#7A6248'}
+      fill={filled ? '#D4943A' : 'none'}
+      stroke={filled ? '#D4943A' : '#9A9080'}
       strokeWidth="2"
       strokeLinecap="round"
       strokeLinejoin="round"

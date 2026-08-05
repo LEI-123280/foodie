@@ -3,12 +3,12 @@ export default function EmptyState({ hasIngredients }: { hasIngredients: boolean
     <div className="empty-state">
       <div className="empty-state__emoji">{hasIngredients ? '🔍' : '🥦'}</div>
       <h3 className="empty-state__title">
-        {hasIngredients ? 'No recipes found' : 'What ingredients do you have available?'}
+        {hasIngredients ? 'No recipes found' : 'What ingredients do you have?'}
       </h3>
       <p className="empty-state__desc">
         {hasIngredients
-          ? 'Try adjusting filters or adding more ingredients.'
-          : 'Add what you have in your fridge and we\'ll find a recipe for you!'}
+          ? 'Try adjusting your filters or adding more ingredients.'
+          : 'Add what you have in your fridge and we will find a recipe for you!'}
       </p>
       <style jsx>{`
         .empty-state {
@@ -26,11 +26,11 @@ export default function EmptyState({ hasIngredients }: { hasIngredients: boolean
           font-family: var(--font-display, serif);
           font-size: 1.3rem;
           font-weight: 600;
-          color: var(--green);
+          color: var(--text);
         }
         .empty-state__desc {
           font-size: 0.9rem;
-          color: var(--brown);
+          color: var(--text-muted);
           max-width: 320px;
           line-height: 1.6;
         }

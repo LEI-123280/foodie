@@ -28,30 +28,29 @@ function Chip({ label, active, onClick }: { label: string; active: boolean; onCl
         .filter-chip {
           padding: 6px 14px;
           border-radius: 99px;
-          border: 1.5px solid var(--border);
-          background: var(--white);
+          border: 1px solid var(--border-light);
+          background: transparent;
           font-family: var(--font-body, sans-serif);
           font-size: 0.8125rem;
           font-weight: 500;
-          color: var(--brown);
+          color: var(--text-muted);
           cursor: pointer;
           white-space: nowrap;
           transition: all 0.15s;
         }
         .filter-chip:hover {
-          border-color: var(--green-mid);
-          color: var(--green);
-          background: var(--green-light);
+          border-color: var(--accent);
+          color: var(--text);
         }
         .filter-chip--active {
-          background: var(--green);
-          border-color: var(--green);
-          color: var(--white);
+          background: var(--accent);
+          border-color: var(--accent);
+          color: #141414;
         }
         .filter-chip--active:hover {
-          background: var(--green-mid);
-          border-color: var(--green-mid);
-          color: var(--white);
+          background: var(--accent-hover);
+          border-color: var(--accent-hover);
+          color: #141414;
         }
       `}</style>
     </button>
@@ -160,17 +159,17 @@ export default function FilterBar({ filters, onChange, totalResults }: FilterBar
           padding: 4px 0 12px;
           white-space: nowrap;
         }
-        .filter-bar__count { font-size: 0.825rem; color: var(--brown); flex-shrink: 0; }
-        .filter-bar__count strong { color: var(--green); font-weight: 600; }
-        .filter-bar__sep { width: 1px; height: 20px; background: var(--border); flex-shrink: 0; }
+        .filter-bar__count { font-size: 0.825rem; color: var(--text-muted); flex-shrink: 0; }
+        .filter-bar__count strong { color: var(--text); font-weight: 600; }
+        .filter-bar__sep { width: 1px; height: 20px; background: var(--border-light); flex-shrink: 0; }
         .filter-group { display: flex; align-items: center; gap: 6px; }
-        .filter-group__label { font-size: 0.75rem; color: var(--brown-light); font-weight: 500; white-space: nowrap; }
+        .filter-group__label { font-size: 0.75rem; color: var(--text-muted); font-weight: 500; white-space: nowrap; }
         .filter-select {
           padding: 6px 12px;
           border-radius: 99px;
-          border: 1.5px solid var(--border);
-          background: var(--white);
-          color: var(--brown);
+          border: 1.5px solid var(--border-light);
+          background: var(--bg-subtle);
+          color: var(--text);
           font-family: var(--font-body, sans-serif);
           font-size: 0.8125rem;
           font-weight: 500;
@@ -179,13 +178,13 @@ export default function FilterBar({ filters, onChange, totalResults }: FilterBar
           transition: border-color 0.15s;
         }
         .filter-select:hover {
-          border-color: var(--green-mid);
+          border-color: var(--accent);
         }
         .filter-clear {
           padding: 5px 12px;
-          border: 1.5px dashed var(--terra);
-          background: var(--terra-light);
-          color: var(--terra);
+          border: 1.5px dashed var(--accent);
+          background: var(--accent-dim);
+          color: var(--accent);
           border-radius: 99px;
           font-family: var(--font-body, sans-serif);
           font-size: 0.775rem;
@@ -195,7 +194,7 @@ export default function FilterBar({ filters, onChange, totalResults }: FilterBar
           transition: all 0.15s;
           flex-shrink: 0;
         }
-        .filter-clear:hover { background: var(--terra); color: white; }
+        .filter-clear:hover { background: var(--accent); color: #141414; }
       `}</style>
     </div>
   )
