@@ -19,6 +19,7 @@ const DEFAULT_FILTERS: Filters = {
   maxDifficulty: null,
   mode: 'all',
   area: null,
+  strictMatch: false,
 }
 
 const VIDEOS = ['/media/lettuce-video.mp4', '/media/tomato-cutting-video.mp4']
@@ -105,6 +106,18 @@ export default function Home() {
   const filteredRecipes = useMemo(() => {
     let results = recipes
 
+    // Strict match: recipe must contain EVERY searched ingredient
+    if (filters.strictMatch) {
+      results = results.filter((r) =>
+        ingredients.every(searchedIng =>
+          r.usedIngredients.some(recipeIng =>
+            recipeIng.toLowerCase().includes(searchedIng.toLowerCase()) ||
+            searchedIng.toLowerCase().includes(recipeIng.toLowerCase())
+          )
+        )
+      )
+    }
+
     if (filters.maxMissing !== null)
       results = results.filter((r) => r.missedIngredients.length <= filters.maxMissing!)
     if (filters.maxTime !== null)
@@ -121,7 +134,7 @@ export default function Home() {
         return a.missedIngredients.length - b.missedIngredients.length
       return a.readyInMinutes - b.readyInMinutes
     })
-  }, [recipes, filters])
+  }, [recipes, filters, ingredients])
 
   const showResults =
     ingredients.length > 0 || filters.maxMissing !== null || filters.maxTime !== null || filters.area !== null

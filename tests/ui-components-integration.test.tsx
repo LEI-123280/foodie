@@ -28,7 +28,7 @@ describe('Integration Test: UI Component Interactions', () => {
 
   it('should render FilterBar and trigger filter changes on chip click', () => {
     const handleChange = vi.fn()
-    const filters = { maxMissing: null, maxTime: null, maxDifficulty: null, mode: 'all' as const, area: null }
+    const filters = { maxMissing: null, maxTime: null, maxDifficulty: null, mode: 'all' as const, area: null, strictMatch: false }
 
     render(<FilterBar filters={filters} onChange={handleChange} totalResults={12} />)
 

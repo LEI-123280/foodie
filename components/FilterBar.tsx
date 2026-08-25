@@ -8,6 +8,7 @@ export interface Filters {
   maxDifficulty: number | null
   mode: 'all' | 'creative'
   area: string | null
+  strictMatch: boolean
 }
 
 interface FilterBarProps {
@@ -66,7 +67,8 @@ export default function FilterBar({ filters, onChange, totalResults }: FilterBar
     filters.maxTime !== null ||
     filters.maxDifficulty !== null ||
     filters.mode === 'creative' ||
-    filters.area !== null
+    filters.area !== null ||
+    filters.strictMatch === true
 
   const availableAreas = Object.keys(AREA_FLAG_MAP)
 
@@ -105,13 +107,23 @@ export default function FilterBar({ filters, onChange, totalResults }: FilterBar
         <div className="filter-bar__sep" />
 
         <div className="filter-group">
+          <span className="filter-group__label font-mono">MATCH:</span>
+          <Chip
+            label="🎯 All Ingredients"
+            active={filters.strictMatch === true}
+            onClick={() => onChange({ ...filters, strictMatch: !filters.strictMatch, maxMissing: !filters.strictMatch ? null : filters.maxMissing })}
+          />
+        </div>
+        <div className="filter-bar__sep" />
+
+        <div className="filter-group">
           <span className="filter-group__label font-mono">MISSING:</span>
           {MISSING_OPTIONS.map((opt) => (
             <Chip
               key={opt.value}
               label={opt.label}
               active={filters.maxMissing === opt.value}
-              onClick={() => onChange({ ...filters, maxMissing: filters.maxMissing === opt.value ? null : opt.value })}
+              onClick={() => onChange({ ...filters, maxMissing: filters.maxMissing === opt.value ? null : opt.value, strictMatch: false })}
             />
           ))}
         </div>
@@ -145,7 +157,7 @@ export default function FilterBar({ filters, onChange, totalResults }: FilterBar
         {hasActive && (
           <button
             className="filter-clear font-mono"
-            onClick={() => onChange({ maxMissing: null, maxTime: null, maxDifficulty: null, mode: 'all', area: null })}
+            onClick={() => onChange({ maxMissing: null, maxTime: null, maxDifficulty: null, mode: 'all', area: null, strictMatch: false })}
           >
             × CLEAR ALL
           </button>
