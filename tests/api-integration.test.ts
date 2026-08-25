@@ -46,13 +46,13 @@ describe('Integration Test: Recipe API & Ingredient Matching', () => {
     const targetIds = ['3', '1']
     const fetched = await getRecipesByIds(targetIds)
     expect(fetched.length).toBe(2)
-    expect(fetched[0].id).toBe('3')
-    expect(fetched[1].id).toBe('1')
+    expect(fetched[0]!.id).toBe('3')
+    expect(fetched[1]!.id).toBe('1')
   })
 
   it('should fall back to mock recipes when DB search yields mock IDs', async () => {
     const fetched = await getRecipesByIds(['2'])
     expect(fetched.length).toBe(1)
-    expect(fetched[0].title).toBe('Creamy Carrot & Ginger Soup')
+    expect(fetched[0]!.title).toBe('Creamy Carrot & Ginger Soup')
   })
 })

@@ -48,9 +48,9 @@ export async function buscarReceitasPorIngredientes(ingredientes: string[]) {
       }
     })
 
-    const receitasValidas = receitasBD
-      .map(receita => {
-        const nomesIngredientes = receita.ingredients.map(ri => ri.ingredient.name)
+    const receitasValidas = (receitasBD as any[])
+      .map((receita: any) => {
+        const nomesIngredientes: string[] = (receita.ingredients || []).map((ri: any) => ri.ingredient.name)
 
         const usedIngredients = nomesIngredientes.filter(ing =>
           listaLimpa.some(userIng => match(ing, userIng))
@@ -76,9 +76,9 @@ export async function buscarReceitasPorIngredientes(ingredientes: string[]) {
           strSource: receita.strSource || ''
         }
       })
-      .filter(receita => 
+      .filter((receita: any) => 
         listaLimpa.every(ingBuscado => 
-          receita.usedIngredients.some(ingPrato => match(ingPrato, ingBuscado))
+          receita.usedIngredients.some((ingPrato: string) => match(ingPrato, ingBuscado))
         )
       )
 
@@ -106,14 +106,14 @@ export async function getRecipesByIds(ids: (string | number)[]) {
       }
     })
 
-    const dbMap = new Map(receitasBD.map(r => [String(r.id), r]))
+    const dbMap = new Map((receitasBD as any[]).map((r: any) => [String(r.id), r]))
     const mockMap = new Map(MOCK_RECIPES.map(m => [String(m.id), m]))
 
     const result = stringIds
       .map(id => {
         if (dbMap.has(id)) {
-          const r = dbMap.get(id)!
-          const nomesIngredientes = r.ingredients.map(ri => ri.ingredient.name)
+          const r: any = dbMap.get(id)!
+          const nomesIngredientes: string[] = (r.ingredients || []).map((ri: any) => ri.ingredient.name)
           return {
             id: String(r.id),
             title: r.title,
