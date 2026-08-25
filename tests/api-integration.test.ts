@@ -5,6 +5,19 @@ import { MOCK_RECIPES } from '../lib/mockData'
 // Mock prisma to avoid requiring a live DB in test runner
 vi.mock('../lib/prisma', () => ({
   prisma: {
+    ingredient: {
+      findMany: vi.fn().mockImplementation(async ({ where }) => {
+        const ors = where?.OR || []
+        const names = MOCK_RECIPES.flatMap(r => r.usedIngredients)
+        const matched = names.filter(n => ors.some((o: any) => n.toLowerCase().includes((o.name.contains || '').toLowerCase())))
+        return matched.map((name, i) => ({ id: `ing-${i}`, name }))
+      })
+    },
+    recipeIngredient: {
+      findMany: vi.fn().mockImplementation(async ({ where }) => {
+        return MOCK_RECIPES.map(r => ({ recipeId: r.id }))
+      })
+    },
     recipe: {
       findMany: vi.fn().mockImplementation(async ({ where }) => {
         if (where?.id?.in) {

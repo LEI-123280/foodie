@@ -20,7 +20,8 @@ export async function buscarReceitasPorIngredientes(ingredientes: string[]) {
 
   // Bidirectional match: compares stems so plural ↔ singular always works
   const match = (dbIng: string, userIng: string): boolean => {
-    const a = stem(dbIng), b = stem(userIng)
+    const a = stem(dbIng.toLowerCase())
+    const b = stem(userIng.toLowerCase())
     return a.includes(b) || b.includes(a)
   }
 
@@ -28,28 +29,45 @@ export async function buscarReceitasPorIngredientes(ingredientes: string[]) {
 
   let receitasBD: any[] = []
   try {
-    receitasBD = await prisma.recipe.findMany({
+    // Step 1: Find matching ingredient records in Neon DB (FAST case-insensitive search)
+    const matchingIngredients = await prisma.ingredient.findMany({
       where: {
-        ingredients: {
-          some: {
-            ingredient: {
-              OR: stems.map(s => ({
-                name: { contains: s }
-              }))
+        OR: stems.map(s => ({
+          name: { contains: s, mode: 'insensitive' }
+        }))
+      },
+      select: { id: true, name: true }
+    })
+
+    if (matchingIngredients.length > 0) {
+      const matchingIngIds = matchingIngredients.map(i => i.id)
+
+      // Step 2: Find Recipe IDs that contain these ingredients
+      const recipeLinks = await prisma.recipeIngredient.findMany({
+        where: {
+          ingredientId: { in: matchingIngIds }
+        },
+        select: { recipeId: true }
+      })
+
+      const recipeIds = Array.from(new Set(recipeLinks.map(rl => rl.recipeId)))
+
+      // Step 3: Fetch candidate recipes with full ingredient relations
+      receitasBD = await prisma.recipe.findMany({
+        where: {
+          id: { in: recipeIds }
+        },
+        include: {
+          ingredients: {
+            include: {
+              ingredient: true
             }
           }
         }
-      },
-      include: {
-        ingredients: {
-          include: {
-            ingredient: true
-          }
-        }
-      }
-    })
+      })
+    }
   } catch (erro) {
-    console.error("Prisma error or DB unpopulated, falling back to mock dataset:", erro)
+    console.error("Prisma Neon DB query error:", erro)
   }
 
   const processRecipeList = (list: any[]) => {
@@ -81,23 +99,26 @@ export async function buscarReceitasPorIngredientes(ingredientes: string[]) {
           servings: receita.servings || 2,
           difficulty: (receita.difficulty as 1 | 2 | 3 | 4 | 5) || 2,
           isCreative: receita.isCreative || false,
-          usedIngredients: usedIngredients.length > 0 ? usedIngredients : (receita.usedIngredients || []),
-          missedIngredients: missedIngredients.length > 0 ? missedIngredients : (receita.missedIngredients || []),
+          usedIngredients,
+          missedIngredients,
           strArea: receita.strArea || 'International',
           strInstructions: receita.strInstructions || 'Combine fresh ingredients and cook to perfection.',
           strSource: receita.strSource || ''
         }
       })
-      .filter((receita: any) => 
-        listaLimpa.every(ingBuscado => 
-          receita.usedIngredients.some((ingPrato: string) => match(ingPrato, ingBuscado))
-        )
-      )
+      .filter((receita: any) => receita.usedIngredients.length > 0)
+      .sort((a, b) => {
+        // Sort recipes: most ingredients matched first, then fewest missing ingredients
+        if (b.usedIngredients.length !== a.usedIngredients.length) {
+          return b.usedIngredients.length - a.usedIngredients.length
+        }
+        return a.missedIngredients.length - b.missedIngredients.length
+      })
   }
 
   const results = processRecipeList(receitasBD)
 
-  // Fallback to MOCK_RECIPES if database returns 0 results
+  // Fallback to MOCK_RECIPES only if Neon DB returns 0 results
   if (results.length === 0) {
     return processRecipeList(MOCK_RECIPES)
   }
