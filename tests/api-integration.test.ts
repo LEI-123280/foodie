@@ -30,7 +30,7 @@ describe('Integration Test: Recipe API & Ingredient Matching', () => {
     // "tomatoes" should match recipes with "tomato"
     const resultsPlural = await buscarReceitasPorIngredientes(['carrots'])
     expect(resultsPlural.length).toBeGreaterThan(0)
-    expect(resultsPlural.some(r => r.usedIngredients.some(i => i.includes('carrot')))).toBe(true)
+    expect(resultsPlural.some(r => r.usedIngredients.some((i: string) => i.includes('carrot')))).toBe(true)
 
     // "garlics" / "garlic"
     const resultsSingular = await buscarReceitasPorIngredientes(['garlic'])
